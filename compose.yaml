@@ -1,0 +1,38 @@
+# One-command startup: docker compose up --build
+# Day 1: M3 adds otel-collector, tempo, loki, prometheus, grafana services here.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-orderpilot}
+      POSTGRES_USER: ${POSTGRES_USER:-orderpilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orderpilot-local-only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-orderpilot}:${POSTGRES_PASSWORD:-orderpilot-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:

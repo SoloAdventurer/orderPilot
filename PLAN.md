@@ -30,14 +30,14 @@ The spec assumes 6 days / 4 people; this plan redistributes that work across **3
 
 ## Day 0 (today, 1 hour together): contracts
 
-Agree on these and commit them to `main` **before** splitting up, so the three streams integrate:
+Agree on these and commit them to `main` **before** splitting up, so the three streams integrate. Done items are scaffolded in the repo; see [docs/contracts.md](docs/contracts.md). The team still needs to review them together.
 
-- [ ] Repo layout (spec §17) and branch rule: feature branches → PR → `main`, merge at least daily
-- [ ] `app/tools/schemas.py`: Pydantic input/output models + error codes for all 8 tools (M1 drafts, M2 reviews)
-- [ ] `AgentState` fields (spec §6) (M2 drafts)
-- [ ] Eval case JSON schema (spec §13) (M3 drafts)
-- [ ] Span/metric naming convention: `orderpilot.node`, `orderpilot.tool`, `gen_ai.*` attributes, `prompt_version`, `model` (M3 drafts)
-- [ ] `.env.example`, `.gitignore`, gitleaks pre-commit (M3)
+- [x] Repo layout (spec §17) and branch rule: feature branches → PR → `main`, merge at least daily
+- [x] `app/tools/schemas.py`: Pydantic input/output models + error codes for all 8 tools (M1 drafts, M2 reviews)
+- [x] `AgentState` fields (spec §6) (M2 drafts)
+- [x] Eval case JSON schema (spec §13) (M3 drafts)
+- [x] Span/metric naming convention: `orderpilot.node`, `orderpilot.tool`, `gen_ai.*` attributes, `prompt_version`, `model` (M3 drafts)
+- [x] `.env.example`, `.gitignore`, gitleaks pre-commit (M3)
 - [ ] Pick the 2 candidate models + API keys in each person's local `.env` (never committed)
 
 ---

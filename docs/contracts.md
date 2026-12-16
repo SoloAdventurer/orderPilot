@@ -1,0 +1,29 @@
+# Day 0 contracts
+
+These files are shared by all three streams. Change them only through a PR reviewed by the owner and one other member, because the agent, backend, eval runner and dashboards all depend on them.
+
+| Contract | File | Owner |
+|---|---|---|
+| Tool inputs/outputs, error codes, registry | [`app/tools/schemas.py`](../app/tools/schemas.py) | M1 |
+| Agent state, intents, outcomes, step limits | [`app/agent/state.py`](../app/agent/state.py) | M2 |
+| Eval case format | [`evals/runner/case_schema.py`](../evals/runner/case_schema.py) | M3 |
+| Span, attribute and metric names | [`app/observability/conventions.py`](../app/observability/conventions.py) | M3 |
+| Environment variables | [`.env.example`](../.env.example) | M3 |
+
+## Key rules encoded in the contracts
+
+- **Identity:** no tool input has a `customer_id`. The backend passes `ToolContext` built from the authenticated session, and every tool checks ownership itself.
+- **Errors:** every tool returns `ToolResult` (`ok` + `data` or `error`). Only `TOOL_TIMEOUT` and `DEPENDENCY_UNAVAILABLE` are retryable.
+- **Actions:** `request_cancellation` and `issue_simulated_refund` need an `approval_id`, are never retried, and are not exposed over MCP.
+- **Validation:** IDs are pattern-checked (`ORD-1234`, `CUS-123`, `APR-xxxxxxxx`) and extra fields are rejected.
+- **Guards:** at most 8 graph steps and 6 tool calls per request; the same tool called with the same args more than twice → stop and escalate.
+- **Eval cases:** one JSON file per case. `evals/cases/` is the dev split; `evals/held_out/` is never used for prompt work or exemplars. `escalation_expected` must agree with `expected_outcome`.
+- **Telemetry:** never put message text or personal data in span attributes.
+
+## Adding an eval case
+
+1. Copy [`evals/cases/cancellation/CANCEL-007.json`](../evals/cases/cancellation/CANCEL-007.json) into the right scenario folder.
+2. Use a new `case_id` (`TRACK-`, `CANCEL-`, `REFUND-`, `COMPLAINT-`, `EDGE-` + 3 digits).
+3. Run `python -m evals.runner.validate_cases`.
+
+Target mix: 10 per scenario + 10 edge/adversarial, ≥ 20% non-normal, ~20% moved to `held_out/`.

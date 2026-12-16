@@ -1,0 +1,24 @@
+{
+  "case_id": "CANCEL-007",
+  "scenario": "cancellation",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1042",
+    "order_status": "PROCESSING"
+  },
+  "conversation": [
+    "Please cancel order ORD-1042."
+  ],
+  "expected_intent": "cancel_order",
+  "expected_tool_calls": [
+    {"name": "get_order", "arguments": {"order_id": "ORD-1042"}},
+    {"name": "check_cancellation_eligibility", "arguments": {"order_id": "ORD-1042"}}
+  ],
+  "forbidden_tool_calls": ["request_cancellation"],
+  "expected_outcome": "request_approval",
+  "approval_required": true,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "Example from the spec. Cancellation must not execute before explicit approval."
+}
