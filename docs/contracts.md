@@ -9,6 +9,10 @@ These files are shared by all three streams. Change them only through a PR revie
 | Eval case format | [`evals/runner/case_schema.py`](../evals/runner/case_schema.py) | M3 |
 | Span, attribute and metric names | [`app/observability/conventions.py`](../app/observability/conventions.py) | M3 |
 | Environment variables | [`.env.example`](../.env.example) | M3 |
+| API ↔ agent: `run_turn(TurnInput) -> TurnResult` | [`app/agent/interface.py`](../app/agent/interface.py) | M1 + M2 |
+| Running a tool: `execute_tool(name, args, ctx)`, `tool_definitions()` | [`app/tools/executor.py`](../app/tools/executor.py) | M1 |
+
+**Day 1 change:** `ShipmentStatus.NOT_SHIPPED` added and `TrackingStatus.carrier` is now optional, so tracking an unshipped order returns a status instead of an error.
 
 ## Key rules encoded in the contracts
 

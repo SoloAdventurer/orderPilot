@@ -6,19 +6,47 @@ Agentic AI order-management assistant (academic capstone). OrderPilot looks up o
 - **Team plan (7 days, 3 members):** [PLAN.md](PLAN.md)
 - **Course rubric:** [docs/course_rubric.md](docs/course_rubric.md)
 - **Shared contracts:** [docs/contracts.md](docs/contracts.md)
+- **Design decisions:** [docs/adr/](docs/adr/)
 
 ## Quick start
 
 ```bash
-cp .env.example .env          # fill in your API key locally; never commit .env
-docker compose up --build     # API on http://localhost:8000/health
+cp .env.example .env          # add your ANTHROPIC_API_KEY locally; never commit .env
+docker compose up --build
 ```
+
+| Service | URL |
+|---|---|
+| API | http://localhost:8000/health · `POST /chat` |
+| Grafana | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| Postgres (host) | `127.0.0.1:15432` |
+
+Try it:
+
+```bash
+curl -s localhost:8000/chat -H "Content-Type: application/json" -H "X-Customer-Id: CUS-100" \
+  -d '{"message": "Where is order ORD-1001?"}'
+```
+
+`X-Customer-Id` is the demo identity (`CUS-100` … `CUS-104`). Send the returned `session_id` back to continue a conversation. Seed fixtures (which order belongs to whom, and its state) are listed in [`app/database/seed.py`](app/database/seed.py).
 
 ## Development
 
 ```bash
 pip install -r requirements-dev.txt
-pre-commit install            # gitleaks secret scan on every commit
-python -m evals.runner.validate_cases
-pytest -q
+pre-commit install                      # gitleaks secret scan on every commit
+docker compose up -d postgres           # tests use the real database
+python -m app.database.seed --reset     # reset demo data
+pytest -q                               # agent tests use a scripted LLM, no API key needed
 ```
+
+## Evaluation
+
+```bash
+python -m evals.runner.validate_cases
+python -m evals.runner.run --runs 5 --split dev                    # needs ANTHROPIC_API_KEY
+python -m evals.runner.run --model claude-haiku-4-5 --runs 5       # second model for comparison
+```
+
+Each run writes `evals/results/<run_id>/` with `config.json` (model, prompt version, case-set hash, git SHA), `raw.jsonl` (every response and tool call) and `summary.json`.

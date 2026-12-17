@@ -89,6 +89,7 @@ class OrderStatus(str, Enum):
 
 
 class ShipmentStatus(str, Enum):
+    NOT_SHIPPED = "NOT_SHIPPED"  # order exists but has no shipment yet
     LABEL_CREATED = "LABEL_CREATED"
     IN_TRANSIT = "IN_TRANSIT"
     OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY"
@@ -181,7 +182,7 @@ class Order(StrictModel):
 
 class TrackingStatus(StrictModel):
     order_id: str
-    carrier: str
+    carrier: str | None = None  # None while NOT_SHIPPED
     status: ShipmentStatus
     last_update: datetime
     estimated_delivery: datetime | None = None  # omit rather than guess

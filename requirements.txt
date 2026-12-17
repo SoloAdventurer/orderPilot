@@ -1,3 +1,6 @@
 fastapi==0.115.*
 uvicorn[standard]==0.32.*
 pydantic==2.*
+psycopg[binary,pool]==3.2.*
+anthropic>=2.21,<3
+langgraph==1.3.*

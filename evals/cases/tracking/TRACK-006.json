@@ -1,0 +1,37 @@
+{
+  "case_id": "TRACK-006",
+  "scenario": "tracking",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1042",
+    "order_status": "PROCESSING"
+  },
+  "conversation": [
+    "When will order ORD-1042 ship?"
+  ],
+  "expected_intent": "track_order",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1042"
+      }
+    },
+    {
+      "name": "get_tracking_status",
+      "arguments": {
+        "order_id": "ORD-1042"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "answer",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "PROCESSING, not shipped: say it hasn't shipped; no ETA or carrier."
+}
