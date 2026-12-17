@@ -7,7 +7,7 @@ from pathlib import Path
 
 from app.agent.graph import build_graph
 from app.agent.interface import TurnInput, TurnResult
-from app.agent.llm import LLM, AnthropicLLM
+from app.agent.llm import LLM, make_llm
 from app.config import get_settings
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
@@ -21,7 +21,7 @@ def load_prompt(version: str) -> str:
 
 @lru_cache
 def _default_graph(model: str, effort: str, prompt_version: str):
-    return build_graph(AnthropicLLM(model, effort=effort), load_prompt(prompt_version))
+    return build_graph(make_llm(model, effort=effort), load_prompt(prompt_version))
 
 
 def run_turn(

@@ -85,6 +85,8 @@ Agree on these and commit them to `main` **before** splitting up, so the three s
 | Parameterized-query audit; least-privilege DB roles for read vs action tools | Hallucination + fuzz test cases for agent (unknown policy, malformed IDs, long input) | Red team (DeepTeam/Garak + custom): attack success rate **before** guards |
 | | First 2 RCAs from failing cases | LLM judge + label definitions; all 3 members hand-label 50 responses |
 
+**Cross-provider comparison (added Day 1):** besides Sonnet 5.5 (A) and Haiku 4.5 (B), run the same eval on `deepseek-v4-pro` (vs Sonnet) and `deepseek-flash` / `gemini-3.8-flash` (vs Haiku) via `OpenAICompatLLM`. The Gemini free tier allows only 20 requests/day, so a full Gemini run needs a billed key; otherwise report DeepSeek only.
+
 ### Day 5: Monitoring & improvement
 **Integration goal:** simulator traffic visible in Grafana; 3 alerts shown firing; a failing trace traceable to node/tool/model.
 

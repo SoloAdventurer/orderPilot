@@ -1,7 +1,7 @@
 """Run eval cases against the agent and save reproducible results.
 
 Usage:
-  python -m evals.runner.run --model claude-opus-5-5 --runs 5 --split dev
+  python -m evals.runner.run --model claude-sonnet-5-5 --runs 5 --split dev
   python -m evals.runner.run --case TRACK-001 --runs 1
 
 Needs Postgres (docker compose up -d postgres) and Claude credentials.

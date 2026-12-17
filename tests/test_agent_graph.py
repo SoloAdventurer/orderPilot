@@ -92,5 +92,5 @@ def test_missing_credentials_escalate_instead_of_crashing(monkeypatch):
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", "/nonexistent")
-    result = run_turn(TURN, llm=AnthropicLLM("claude-opus-5-5"))
+    result = run_turn(TURN, llm=AnthropicLLM("claude-sonnet-5-5"))
     assert result.outcome.value == "escalate" and result.response == SAFE_FAILURE_REPLY

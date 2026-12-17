@@ -47,6 +47,8 @@ pytest -q                               # agent tests use a scripted LLM, no API
 python -m evals.runner.validate_cases
 python -m evals.runner.run --runs 5 --split dev                    # needs ANTHROPIC_API_KEY
 python -m evals.runner.run --model claude-haiku-4-5 --runs 5       # second model for comparison
+python -m evals.runner.run --model gemini-3.8-flash --runs 5       # cross-provider (needs GEMINI_API_KEY)
+python -m evals.runner.run --model deepseek-v4-pro --runs 5        # cross-provider (needs DEEPSEEK_API_KEY)
 ```
 
 Each run writes `evals/results/<run_id>/` with `config.json` (model, prompt version, case-set hash, git SHA), `raw.jsonl` (every response and tool call) and `summary.json`.

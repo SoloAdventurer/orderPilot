@@ -27,7 +27,7 @@ def get_settings() -> Settings:
         database_url=os.getenv(
             "DATABASE_URL", "postgresql://orderpilot:orderpilot-local-only@127.0.0.1:15432/orderpilot"
         ),
-        active_model=os.getenv("ACTIVE_MODEL", "claude-opus-5-5"),
+        active_model=os.getenv("ACTIVE_MODEL", "claude-sonnet-5-5"),
         llm_effort=os.getenv("LLM_EFFORT", "medium"),
         prompt_version=os.getenv("PROMPT_VERSION", "v1"),
         app_version=os.getenv("APP_VERSION", "0.1.0"),
