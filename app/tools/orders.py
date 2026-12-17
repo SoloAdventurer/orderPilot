@@ -20,7 +20,7 @@ from app.tools.schemas import (
 _NOT_FOUND_MESSAGE = "The order could not be found for this customer."
 
 
-def _owned_order_row(conn, ctx: ToolContext, order_id: str) -> dict:
+def owned_order_row(conn, ctx: ToolContext, order_id: str) -> dict:
     row = conn.execute(
         "SELECT order_id, customer_id, status, total, currency, created_at FROM orders WHERE order_id = %s",
         (order_id,),
@@ -34,7 +34,7 @@ def _owned_order_row(conn, ctx: ToolContext, order_id: str) -> dict:
 
 def get_order(ctx: ToolContext, inp: GetOrderInput) -> Order:
     with connection() as conn:
-        row = _owned_order_row(conn, ctx, inp.order_id)
+        row = owned_order_row(conn, ctx, inp.order_id)
         items = conn.execute(
             "SELECT sku, name, quantity, unit_price FROM order_items WHERE order_id = %s ORDER BY sku",
             (inp.order_id,),
@@ -51,7 +51,7 @@ def get_order(ctx: ToolContext, inp: GetOrderInput) -> Order:
 
 def get_tracking_status(ctx: ToolContext, inp: GetTrackingStatusInput) -> TrackingStatus:
     with connection() as conn:
-        order = _owned_order_row(conn, ctx, inp.order_id)
+        order = owned_order_row(conn, ctx, inp.order_id)
         ship = conn.execute(
             "SELECT carrier, status, last_update, estimated_delivery FROM shipments WHERE order_id = %s",
             (inp.order_id,),

@@ -30,12 +30,17 @@ jobs:
           --health-cmd "pg_isready -U orderpilot" --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       DATABASE_URL: postgresql://orderpilot:orderpilot-local-only@127.0.0.1:5432/orderpilot
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/fastembed
+          key: fastembed-bge-small-en-v1.5
       - run: pip install -r requirements-dev.txt
       - run: python -m evals.runner.validate_cases
       - run: pytest -q -rs  # -rs: show skipped tests so a missing DB is visible

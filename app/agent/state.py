@@ -62,6 +62,7 @@ class AgentState(TypedDict, total=False):
     session_id: str
     customer_id: str  # from authenticated session only, never from model output
     correlation_id: str
+    faults: dict[str, str]  # injected tool faults (demo/testing only; ignored unless enabled)
     messages: list[dict[str, str]]  # {"role": ..., "content": ...}
     intent: Intent | None
     order_id: str | None
@@ -79,6 +80,9 @@ class AgentState(TypedDict, total=False):
     # runtime bookkeeping
     llm_messages: list[dict[str, Any]]  # provider-format transcript for the current turn
     pending_tool_calls: list[dict[str, Any]]  # [{"id", "name", "input"}] from the last LLM step
+    tool_feedback: list[dict[str, Any]]  # tool_result blocks for calls validate_action refused
+    case_id: str | None  # support case opened this turn (by the model or create_escalation)
+    escalation_case_failed: bool
     finish: dict[str, Any] | None  # arguments of the model's `finish` call
     llm_calls: int
     input_tokens: int

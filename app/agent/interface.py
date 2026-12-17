@@ -18,6 +18,7 @@ class TurnInput(BaseModel):
     correlation_id: str
     message: str
     history: list[dict[str, str]] = Field(default_factory=list)  # prior {"role", "content"} text turns
+    faults: dict[str, str] = Field(default_factory=dict)  # from X-Fault-Inject; honoured only if enabled
 
 
 class TurnResult(BaseModel):

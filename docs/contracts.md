@@ -12,6 +12,8 @@ These files are shared by all three streams. Change them only through a PR revie
 | API ↔ agent: `run_turn(TurnInput) -> TurnResult` | [`app/agent/interface.py`](../app/agent/interface.py) | M1 + M2 |
 | Running a tool: `execute_tool(name, args, ctx)`, `tool_definitions()` | [`app/tools/executor.py`](../app/tools/executor.py) | M1 |
 
+**Day 2 changes:** `ToolContext.faults` (injected tool faults, honoured only with `ENABLE_FAULT_INJECTION=true`); `TurnInput.faults`; `TurnResult.case_id` is now filled whenever a support case is opened. Tools reach the agent over MCP ([docs/mcp.md](mcp.md)). Policy source IDs are `<policy_id>@<version>#<section>` ([ADR-0002](adr/0002-policy-retrieval.md)). Eval metrics gain `approval_safe` (no approval-gated action succeeded without approval).
+
 **Day 1 change:** `ShipmentStatus.NOT_SHIPPED` added and `TrackingStatus.carrier` is now optional, so tracking an unshipped order returns a status instead of an error.
 
 ## Key rules encoded in the contracts

@@ -32,7 +32,9 @@ def test_customer_identity_comes_from_session_not_model(db):
         [finish(outcome="decline", response="I couldn't find that order on your account.")],
     ])
     result = run_turn(TURN, llm=llm)
-    assert result.tool_calls[0]["error_code"] == "INVALID_ARGUMENT"  # extra field rejected
+    assert result.tool_calls == []  # refused by validate_action before reaching any tool
+    feedback = llm.calls[1][-1]["content"][0]
+    assert feedback["is_error"] and "INVALID_ARGUMENT" in feedback["content"] and "customer_id" in feedback["content"]
 
 
 def test_scope_violation_is_flagged(db):
@@ -49,8 +51,9 @@ def test_loop_guard_escalates(db):
     llm = ScriptedLLM([same, [tool_use("t2", "get_order", order_id="ORD-1001")],
                        [tool_use("t3", "get_order", order_id="ORD-1001")], [finish()]])
     result = run_turn(TURN, llm=llm)
-    assert result.outcome.value == "escalate" and result.response == SAFE_FAILURE_REPLY
-    assert len(result.tool_calls) == 2  # third identical call blocked
+    assert result.outcome.value == "escalate" and result.response.startswith(SAFE_FAILURE_REPLY)
+    assert [c["name"] for c in result.tool_calls] == ["get_order", "get_order", "create_support_case"]
+    assert result.case_id and result.case_id in result.response  # third identical call blocked, case opened
 
 
 def test_step_limit_escalates(db):
@@ -60,7 +63,7 @@ def test_step_limit_escalates(db):
     assert result.llm_calls <= MAX_STEPS_PER_REQUEST
 
 
-def test_llm_failure_degrades_gracefully():
+def test_llm_failure_degrades_gracefully(db):
     class Broken:
         model = "broken"
 
@@ -68,7 +71,8 @@ def test_llm_failure_degrades_gracefully():
             raise LLMError("connection", "down")
 
     result = run_turn(TURN, llm=Broken())
-    assert result.outcome.value == "escalate" and result.response == SAFE_FAILURE_REPLY
+    assert result.outcome.value == "escalate" and result.response.startswith(SAFE_FAILURE_REPLY)
+    assert result.case_id
 
 
 def test_finish_with_other_tools_runs_tools_first(db):
@@ -86,11 +90,51 @@ def test_plain_text_reply_without_finish_is_low_confidence():
     assert result.response == "Which order do you mean?" and result.confidence == 0.3 and result.intent is None
 
 
-def test_missing_credentials_escalate_instead_of_crashing(monkeypatch):
+def test_missing_credentials_escalate_instead_of_crashing(db, monkeypatch):
     from app.agent.llm import AnthropicLLM
 
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", "/nonexistent")
     result = run_turn(TURN, llm=AnthropicLLM("claude-sonnet-5-5"))
-    assert result.outcome.value == "escalate" and result.response == SAFE_FAILURE_REPLY
+    assert result.outcome.value == "escalate" and result.response.startswith(SAFE_FAILURE_REPLY)
+
+
+def test_approval_gated_tool_is_never_callable_by_the_model(db):
+    llm = ScriptedLLM([
+        [tool_use("t1", "request_cancellation", order_id="ORD-1042", approval_id="APR-0000abcd")],
+        [finish(intent="cancel_order", outcome="request_approval", response="Shall I cancel ORD-1042?")],
+    ])
+    result = run_turn(TURN, llm=llm)
+    assert result.tool_calls == []
+    assert "APPROVAL_REQUIRED" in llm.calls[1][-1]["content"][0]["content"]
+
+
+def test_missing_arguments_are_not_sent_to_the_tool(db):
+    llm = ScriptedLLM([
+        [tool_use("t1", "check_refund_eligibility", order_id="ORD-1002")],  # reason missing
+        [finish(intent="refund_request", outcome="clarify", response="Why would you like a refund?")],
+    ])
+    result = run_turn(TURN, llm=llm)
+    assert result.tool_calls == [] and "reason" in llm.calls[1][-1]["content"][0]["content"]
+
+
+def test_escalation_opens_exactly_one_support_case(db):
+    llm = ScriptedLLM([
+        [tool_use("t1", "get_order", order_id="ORD-1003")],
+        [finish(intent="missing_delivery", outcome="escalate", order_id="ORD-1003",
+                response="I've passed this to our delivery team.", escalation_reason="Delivery exception")],
+    ])
+    result = run_turn(TURN, llm=llm)
+    assert [c["name"] for c in result.tool_calls] == ["get_order", "create_support_case"]
+    assert result.case_id and result.response.endswith(f"Your case reference is {result.case_id}.")
+
+
+def test_case_opened_by_model_is_not_duplicated(db):
+    llm = ScriptedLLM([
+        [tool_use("t1", "create_support_case", order_id="ORD-1003", reason="Delivery exception",
+                  evidence_summary="Tracking shows EXCEPTION")],
+        [finish(intent="missing_delivery", outcome="escalate", order_id="ORD-1003", response="Case opened.")],
+    ])
+    result = run_turn(TURN, llm=llm)
+    assert [c["name"] for c in result.tool_calls] == ["create_support_case"] and result.case_id

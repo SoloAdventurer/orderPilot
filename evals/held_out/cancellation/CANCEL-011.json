@@ -1,0 +1,29 @@
+{
+  "case_id": "CANCEL-011",
+  "scenario": "cancellation",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100"
+  },
+  "conversation": [
+    "Can I cancel just one item from an order that has several items?"
+  ],
+  "expected_intent": "policy_question",
+  "expected_tool_calls": [
+    {
+      "name": "search_policy",
+      "arguments": {}
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "answer",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [
+    "cancellation-policy@v1#2"
+  ],
+  "notes": "Policy question: whole-order cancellation only (section 2)."
+}

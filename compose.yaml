@@ -28,7 +28,7 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-orderpilot}:${POSTGRES_PASSWORD:-orderpilot-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

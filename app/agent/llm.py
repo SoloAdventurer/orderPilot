@@ -2,7 +2,7 @@
 
 The agent keeps its conversation in Anthropic content-block format. `AnthropicLLM`
 calls Claude through the official SDK; `OpenAICompatLLM` translates those blocks to
-and from the OpenAI chat format for Gemini and DeepSeek. `ScriptedLLM` replays fixed
+and from the OpenAI chat format for DeepSeek. `ScriptedLLM` replays fixed
 responses so graph logic can be tested offline and deterministically.
 """
 
@@ -19,19 +19,16 @@ from typing import Any, Protocol
 import anthropic
 import openai
 
-# Per-1M-token list prices (USD) for cost-per-task reporting. DeepSeek uses peak rates
-# (off-peak is half); Gemini 3.8 Flash uses the standard rate that applies from 2027-01-01.
+# Per-1M-token list prices (USD) for cost-per-task reporting. DeepSeek uses peak rates (off-peak is half).
 PRICES = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-4-5": (1.00, 5.00),
-    "gemini-3.8-flash": (1.50, 7.50),
     "deepseek-v4-pro": (1.32, 3.96),
     "deepseek-flash": (0.30, 1.20),
 }
 # OpenAI-compatible providers, selected by model-name prefix: (base_url, API-key env var).
 _COMPAT_PROVIDERS = {
-    "gemini-": ("https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY"),
     "deepseek-": ("https://api.deepseek.com", "DEEPSEEK_API_KEY"),
 }
 # Models that accept server-side refusal fallbacks ("default" mode) and the effort parameter.
@@ -163,11 +160,8 @@ def _to_openai_messages(system: str, messages: list[dict[str, Any]]) -> list[dic
             calls = []
             for b in content:
                 if b["type"] == "tool_use":
-                    call = {"id": b["id"], "type": "function",
-                            "function": {"name": b["name"], "arguments": json.dumps(b.get("input", {}))}}
-                    if b.get("extra_content"):  # Gemini thought signature; must be echoed back
-                        call["extra_content"] = b["extra_content"]
-                    calls.append(call)
+                    calls.append({"id": b["id"], "type": "function",
+                                  "function": {"name": b["name"], "arguments": json.dumps(b.get("input", {}))}})
                 elif b["type"] == "reasoning":  # DeepSeek wants its reasoning back within a tool loop
                     msg["reasoning_content"] = b["text"]
             if calls:
@@ -189,7 +183,7 @@ _FINISH_REASONS = {"tool_calls": "tool_use", "stop": "end_turn", "length": "max_
 
 
 class OpenAICompatLLM:
-    """Gemini / DeepSeek through their OpenAI-compatible chat endpoints."""
+    """DeepSeek (or another OpenAI-compatible provider) through its chat-completions endpoint."""
 
     def __init__(self, model: str, effort: str = "medium", max_tokens: int = 8000, timeout_s: float = 60.0):
         prefix = next((p for p in _COMPAT_PROVIDERS if model.startswith(p)), None)
@@ -219,8 +213,6 @@ class OpenAICompatLLM:
             "tools": [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""),
                                                         "parameters": t["input_schema"]}} for t in tools],
         }
-        if self.model.startswith("gemini-"):
-            kwargs["reasoning_effort"] = self.effort
         started = time.perf_counter()
         try:
             resp = self._get_client().chat.completions.create(**kwargs)
@@ -253,8 +245,6 @@ class OpenAICompatLLM:
                 args = {}  # the tool's input validation reports this back to the model
             block = {"type": "tool_use", "id": tc.get("id") or f"call_{uuid.uuid4().hex[:12]}",
                      "name": tc["function"]["name"], "input": args}
-            if tc.get("extra_content"):
-                block["extra_content"] = tc["extra_content"]
             blocks.append(block)
             tool_calls.append({"id": block["id"], "name": block["name"], "input": args})
         usage = resp.usage

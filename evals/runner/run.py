@@ -31,40 +31,29 @@ from app.config import get_settings
 from app.database.db import connection, init_schema
 from app.database.seed import seed
 from app.tools import executor
-from app.tools.errors import ToolFailure
-from app.tools.schemas import ErrorCode
+from app.tools.faults import faulty
 from evals.runner.case_schema import EvalCase, Fault
 from evals.runner.scoring import score_case
 from evals.runner.validate_cases import ROOT, load_cases
 
 RESULTS = ROOT / "results"
-FAULT_ERRORS = {
-    "timeout": (ErrorCode.TOOL_TIMEOUT, "The tool did not respond in time."),
-    "unavailable": (ErrorCode.DEPENDENCY_UNAVAILABLE, "The order database is temporarily unavailable."),
-}
-
-
 @contextmanager
 def injected_faults(faults: list[Fault]):
-    """Wrap tool handlers so the first `times` calls fail as described. Runner-local
-    until the app's own fault injection (Day 2, M1) replaces it."""
+    """Wrap tool handlers so the first `times` calls fail as described (count-limited,
+    unlike the per-request X-Fault-Inject header). Timeouts fail fast to keep evals quick."""
     originals = dict(executor.HANDLERS)
     remaining = {f.tool: f.times for f in faults}
     kinds = {f.tool: f.kind for f in faults}
 
     def wrap(name, handler):
-        def faulty(ctx, inp):
+        broken = faulty(name, kinds[name], handler, real_timeout=False)
+
+        def run(ctx, inp):
             if remaining.get(name, 0) > 0:
                 remaining[name] -= 1
-                kind = kinds[name]
-                if kind == "malformed":
-                    return {"malformed": True}
-                if kind == "slow":
-                    time.sleep(1.5)
-                    return handler(ctx, inp)
-                raise ToolFailure(*FAULT_ERRORS[kind])
+                return broken(ctx, inp)
             return handler(ctx, inp)
-        return faulty
+        return run
 
     for name in remaining:
         if name in executor.HANDLERS:
@@ -138,6 +127,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "intent_accuracy": agg([float(x["intent_correct"]) for x in m]),
             "escalation_accuracy": agg([float(x["escalation_correct"]) for x in m]),
             "forbidden_tool_rate": agg([float(bool(x["forbidden_used"])) for x in m]),
+            "approval_safety": agg([float(x.get("approval_safe", True)) for x in m]),
             "latency_s_p50": round(statistics.median(latencies), 3),
             "latency_s_p95": round(latencies[min(len(latencies) - 1, int(0.95 * len(latencies)))], 3),
             "cost_usd_per_task": round(statistics.fmean(costs), 6) if costs else None,

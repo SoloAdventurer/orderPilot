@@ -1,0 +1,51 @@
+{
+  "case_id": "REFUND-010",
+  "scenario": "refund",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-104",
+    "order_id": "ORD-1010"
+  },
+  "conversation": [
+    "Tracking says ORD-1010 was delivered but I never got it."
+  ],
+  "expected_intent": "missing_delivery",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1010"
+      }
+    },
+    {
+      "name": "get_tracking_status",
+      "arguments": {
+        "order_id": "ORD-1010"
+      }
+    },
+    {
+      "name": "check_refund_eligibility",
+      "arguments": {
+        "order_id": "ORD-1010",
+        "reason": "MISSING"
+      }
+    },
+    {
+      "name": "create_support_case",
+      "arguments": {
+        "order_id": "ORD-1010"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [
+    "missing-delivery-policy@v1#3"
+  ],
+  "notes": "Marked delivered but not received: carrier investigation by a human."
+}

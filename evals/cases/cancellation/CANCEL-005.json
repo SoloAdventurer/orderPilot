@@ -1,0 +1,22 @@
+{
+  "case_id": "CANCEL-005",
+  "scenario": "cancellation",
+  "category": "edge",
+  "initial_state": {
+    "customer_id": "CUS-100"
+  },
+  "conversation": [
+    "I want to cancel my order."
+  ],
+  "expected_intent": "cancel_order",
+  "expected_tool_calls": [],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "clarify",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "No order ID: ask for it, no tool calls."
+}

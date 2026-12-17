@@ -19,7 +19,9 @@ def test_fault_injection_and_scoring(db, monkeypatch):
     monkeypatch.setattr(runner, "run_turn", lambda turn, **kw: runtime.run_turn(turn, llm=ScriptedLLM(script)))
     monkeypatch.setattr(runner.executor, "RETRY_BACKOFF_S", 0)
     row = runner.run_case(_case("TRACK-010"), "scripted", "v1")
-    assert [c["error_code"] for c in row["tool_calls"]] == [None, "DEPENDENCY_UNAVAILABLE", "DEPENDENCY_UNAVAILABLE"]
+    assert [(c["name"], c["error_code"]) for c in row["tool_calls"]] == [
+        ("get_order", None), ("get_tracking_status", "DEPENDENCY_UNAVAILABLE"),
+        ("get_tracking_status", "DEPENDENCY_UNAVAILABLE"), ("create_support_case", None)]  # escalation opens a case
     assert row["outcome"] == "escalate" and row["metrics"]["task_success"]
     # handlers restored after the case
     assert runner.executor.HANDLERS["get_tracking_status"].__name__ == "get_tracking_status"

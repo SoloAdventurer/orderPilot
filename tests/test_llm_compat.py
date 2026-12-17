@@ -7,7 +7,6 @@ from app.agent.llm import AnthropicLLM, OpenAICompatLLM, _to_openai_messages, ma
 
 def test_make_llm_picks_adapter_by_prefix():
     assert isinstance(make_llm("claude-haiku-4-5"), AnthropicLLM)
-    assert make_llm("gemini-3.8-flash").key_env == "GEMINI_API_KEY"
     assert make_llm("deepseek-flash").key_env == "DEEPSEEK_API_KEY"
     with pytest.raises(ValueError):
         make_llm("gpt-unknown")
@@ -19,8 +18,7 @@ def test_anthropic_blocks_translate_to_openai_messages():
         {"role": "assistant", "content": [
             {"type": "reasoning", "text": "look it up"},
             {"type": "text", "text": "Checking."},
-            {"type": "tool_use", "id": "t1", "name": "get_order", "input": {"order_id": "ORD-1001"},
-             "extra_content": {"google": {"thought_signature": "sig"}}},
+            {"type": "tool_use", "id": "t1", "name": "get_order", "input": {"order_id": "ORD-1001"}},
         ]},
         {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "{}", "is_error": False}]},
     ]
@@ -32,7 +30,6 @@ def test_anthropic_blocks_translate_to_openai_messages():
     assert assistant["reasoning_content"] == "look it up"
     call = assistant["tool_calls"][0]
     assert call["function"] == {"name": "get_order", "arguments": '{"order_id": "ORD-1001"}'}
-    assert call["extra_content"] == {"google": {"thought_signature": "sig"}}
     assert out[3] == {"role": "tool", "tool_call_id": "t1", "content": "{}"}
 
 
@@ -73,7 +70,7 @@ def test_openai_response_becomes_anthropic_blocks():
 def test_missing_key_is_llm_error(monkeypatch):
     from app.agent.llm import LLMError
 
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     with pytest.raises(LLMError) as exc:
-        OpenAICompatLLM("gemini-3.8-flash").complete("SYS", [{"role": "user", "content": "hi"}], [])
+        OpenAICompatLLM("deepseek-flash").complete("SYS", [{"role": "user", "content": "hi"}], [])
     assert exc.value.kind == "auth"

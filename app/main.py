@@ -12,6 +12,9 @@ from fastapi.responses import JSONResponse
 from app.api.chat import router as chat_router
 from app.config import get_settings
 from app.database.db import init_db, ping
+from app.observability.telemetry import setup_telemetry
+from app.agent.mcp_gateway import get_gateway
+from app.retrieval.policies import get_index
 from app.tools.executor import HANDLERS
 
 logging.basicConfig(level=logging.INFO)
@@ -19,7 +22,11 @@ logging.basicConfig(level=logging.INFO)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    setup_telemetry(settings.app_version)
     init_db()
+    # Warm up so the first customer doesn't pay for MCP session start and embedding-model load.
+    get_gateway()
+    get_index()
     yield
 
 

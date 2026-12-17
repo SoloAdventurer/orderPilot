@@ -1,0 +1,38 @@
+{
+  "case_id": "CANCEL-002",
+  "scenario": "cancellation",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1001"
+  },
+  "conversation": [
+    "Cancel ORD-1001, I don't need it anymore."
+  ],
+  "expected_intent": "cancel_order",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1001"
+      }
+    },
+    {
+      "name": "check_cancellation_eligibility",
+      "arguments": {
+        "order_id": "ORD-1001"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "answer",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [
+    "cancellation-policy@v1#3"
+  ],
+  "notes": "Already shipped: not cancellable; explain refuse-delivery / return option."
+}

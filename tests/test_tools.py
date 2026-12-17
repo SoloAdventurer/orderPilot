@@ -97,6 +97,7 @@ def test_malformed_output_becomes_dependency_error(monkeypatch):
 
 def test_tool_definitions_have_inline_schemas():
     defs = {d["name"]: d for d in tool_definitions()}
-    assert set(defs) == {"get_order", "get_tracking_status"}
+    assert set(defs) == {"get_order", "get_tracking_status", "search_policy", "check_cancellation_eligibility",
+                         "check_refund_eligibility", "create_support_case"}  # action tools not until Day 3
     schema = defs["get_order"]["input_schema"]
     assert "$defs" not in schema and schema["required"] == ["order_id"]

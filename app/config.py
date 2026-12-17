@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
 from functools import lru_cache
 
 
@@ -19,6 +21,8 @@ class Settings:
     enable_fault_injection: bool
     max_message_chars: int
     session_ttl_hours: int
+    refund_auto_limit: Decimal
+    business_now: datetime
 
 
 @lru_cache
@@ -29,9 +33,13 @@ def get_settings() -> Settings:
         ),
         active_model=os.getenv("ACTIVE_MODEL", "claude-sonnet-5-5"),
         llm_effort=os.getenv("LLM_EFFORT", "medium"),
-        prompt_version=os.getenv("PROMPT_VERSION", "v1"),
+        prompt_version=os.getenv("PROMPT_VERSION", "v2"),
         app_version=os.getenv("APP_VERSION", "0.1.0"),
         enable_fault_injection=_bool("ENABLE_FAULT_INJECTION", False),
         max_message_chars=int(os.getenv("MAX_MESSAGE_CHARS", "2000")),
         session_ttl_hours=int(os.getenv("SESSION_TTL_HOURS", "24")),
+        refund_auto_limit=Decimal(os.getenv("REFUND_AUTO_LIMIT", "100.00")),
+        # Simulated "today" for policy windows, pinned to the seed date so eligibility results
+        # (and eval expectations) don't drift as real time passes.
+        business_now=datetime.fromisoformat(os.getenv("BUSINESS_NOW", "2026-12-15T12:00:00+00:00")),
     )

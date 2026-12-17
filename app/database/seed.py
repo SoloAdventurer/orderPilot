@@ -2,7 +2,7 @@
 
 Usage: python -m app.database.seed [--reset]
 
-Orders ORD-1001..ORD-1011 and ORD-1042 are hand-picked fixtures that eval cases
+Orders ORD-1001..ORD-1011 and ORD-1042..ORD-1045 are hand-picked fixtures that eval cases
 rely on; do not change their owner or status without updating the cases.
 ORD-1012..ORD-1041 are generated from a fixed RNG seed for volume.
 """
@@ -15,6 +15,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import psycopg
+
+from app.retrieval.policies import load_policies
 
 SEED_NOW = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
 RNG_SEED = 42
@@ -51,6 +53,10 @@ FIXTURES = [
     ("ORD-1010", "CUS-104", "DELIVERED", 10, [("SKU-MUG", 1), ("SKU-LMP", 1)], ("ParcelGo", "DELIVERED", 3, None)),
     ("ORD-1011", "CUS-104", "SHIPPED", 20, [("SKU-BKP", 1)], ("FastFreight", "LOST", 9, None)),
     ("ORD-1042", "CUS-100", "PROCESSING", 1, [("SKU-KBD", 1), ("SKU-CHR", 1)], None),
+    # Refund-window fixtures (Day 2): outside 30 days, over the 100.00 self-service limit, 30-90 day defect window.
+    ("ORD-1043", "CUS-101", "DELIVERED", 50, [("SKU-MUG", 1)], ("ParcelGo", "DELIVERED", 45, None)),
+    ("ORD-1044", "CUS-102", "DELIVERED", 8, [("SKU-MON", 1)], ("FastFreight", "DELIVERED", 5, None)),
+    ("ORD-1045", "CUS-103", "DELIVERED", 65, [("SKU-HDP", 1)], ("ParcelGo", "DELIVERED", 60, None)),
 ]
 
 GENERATED_STATUSES = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "DELIVERED", "CANCELLED"]
@@ -102,6 +108,12 @@ def seed(conn: psycopg.Connection, reset: bool = False) -> int:
                     (order_id, carrier, ship_status, SEED_NOW - timedelta(days=updated_ago),
                      None if eta is None else SEED_NOW + timedelta(days=eta)),
                 )
+        for doc in load_policies():
+            conn.execute(
+                "INSERT INTO policies (policy_id, version, policy_type, title, body, trusted) "
+                "VALUES (%s, %s, %s, %s, %s, TRUE) ON CONFLICT DO NOTHING",
+                (doc.policy_id, doc.version, doc.policy_type, doc.title, doc.body),
+            )
     return len(orders)
 
 

@@ -17,18 +17,26 @@ import psycopg
 from pydantic import BaseModel, ValidationError
 
 from app.agent.state import ToolCallRecord
-from app.tools import orders
+from app.config import get_settings
+from app.observability import conventions as conv
+from app.observability.telemetry import record_tool, tracer
+from app.tools import cases, eligibility, orders, policy
 from app.tools.errors import ToolFailure
+from app.tools.faults import faulty
 from app.tools.schemas import TOOLS, ErrorCode, ToolContext, ToolError, ToolResult
 
 log = logging.getLogger(__name__)
 
 Handler = Callable[[ToolContext, BaseModel], BaseModel]
 
-# Tools implemented so far. The remaining registry entries return ACTION_NOT_ALLOWED until built.
+# Tools implemented so far. The approval-gated action tools return ACTION_NOT_ALLOWED until Day 3.
 HANDLERS: dict[str, Handler] = {
     "get_order": orders.get_order,
     "get_tracking_status": orders.get_tracking_status,
+    "search_policy": policy.search_policy,
+    "check_cancellation_eligibility": eligibility.check_cancellation_eligibility,
+    "check_refund_eligibility": eligibility.check_refund_eligibility,
+    "create_support_case": cases.create_support_case,
 }
 
 _pool = ThreadPoolExecutor(max_workers=16, thread_name_prefix="tool")
@@ -51,6 +59,14 @@ def _run_once(handler: Handler, ctx: ToolContext, inp: BaseModel, timeout_s: flo
 
 
 def execute_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> tuple[ToolResult, ToolCallRecord]:
+    with tracer.start_as_current_span(conv.SPAN_TOOL.format(tool=name[:40])):
+        result, record = _execute_tool(name, arguments, ctx)
+        record_tool(record["name"][:40], record["ok"], record["error_code"], record["attempt"],
+                    record["latency_ms"] / 1000)
+    return result, record
+
+
+def _execute_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> tuple[ToolResult, ToolCallRecord]:
     started = time.perf_counter()
     attempt = 1
 
@@ -83,6 +99,11 @@ def execute_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> tupl
     if spec.requires_approval:
         # Day 3: approval records are checked here before execution.
         return fail(ErrorCode.APPROVAL_REQUIRED, "This action needs explicit customer approval first.")
+
+    fault = ctx.faults.get(name) if get_settings().enable_fault_injection else None
+    if fault:
+        handler = faulty(name, fault, handler)
+        log.warning("fault injected: tool=%s kind=%s", name, fault)
 
     while True:
         try:

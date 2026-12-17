@@ -75,6 +75,7 @@ class ToolContext(StrictModel):
     session_id: str
     customer_id: str = Field(pattern=CUSTOMER_ID_PATTERN)
     correlation_id: str
+    faults: dict[str, str] = Field(default_factory=dict)  # tool -> fault kind; honoured only if enabled
 
 
 # ---------------------------------------------------------------- domain enums

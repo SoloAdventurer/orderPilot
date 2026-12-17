@@ -1,0 +1,42 @@
+{"id": "RQ-01", "query": "Is it possible to cancel something I ordered an hour ago?", "relevant": ["cancellation-policy@v1#2"]}
+{"id": "RQ-02", "query": "my order already left the warehouse, can I still stop it?", "relevant": ["cancellation-policy@v1#3"]}
+{"id": "RQ-03", "query": "Can I remove a single item from an order but keep the rest?", "relevant": ["cancellation-policy@v1#2"]}
+{"id": "RQ-04", "query": "Do you cancel orders automatically when I ask, or is there a confirmation?", "relevant": ["cancellation-policy@v1#4"]}
+{"id": "RQ-05", "query": "after cancelling, when do I see the money back on my card", "relevant": ["cancellation-policy@v1#5", "refund-policy@v2#7"]}
+{"id": "RQ-06", "query": "Is there a fee for cancelling an order?", "relevant": ["cancellation-policy@v1#2"]}
+{"id": "RQ-07", "query": "How many days after delivery can I ask for my money back?", "relevant": ["refund-policy@v2#2"]}
+{"id": "RQ-08", "query": "I just don't like the item anymore, can I send it back?", "relevant": ["refund-policy@v2#3"]}
+{"id": "RQ-09", "query": "who pays the postage if I return something I changed my mind about", "relevant": ["refund-policy@v2#3"]}
+{"id": "RQ-10", "query": "They sent me a completely different product than what I bought", "relevant": ["refund-policy@v2#4"]}
+{"id": "RQ-11", "query": "The jacket looks nothing like the photos on the website", "relevant": ["refund-policy@v2#4"]}
+{"id": "RQ-12", "query": "Is there a maximum refund amount the assistant can approve by itself?", "relevant": ["refund-policy@v2#5"]}
+{"id": "RQ-13", "query": "Can I get store credit or cash instead of a refund to my card?", "relevant": ["refund-policy@v2#7"]}
+{"id": "RQ-14", "query": "can I get a refund for an order that hasn't shipped yet", "relevant": ["refund-policy@v2#6", "refund-policy@v2#1"]}
+{"id": "RQ-15", "query": "my order was cancelled already, can I also get a refund for it?", "relevant": ["refund-policy@v2#6"]}
+{"id": "RQ-16", "query": "The vase was shattered when I opened the box", "relevant": ["damaged-item-policy@v1#1", "damaged-item-policy@v1#2"]}
+{"id": "RQ-17", "query": "how long do I have to report that something arrived broken", "relevant": ["damaged-item-policy@v1#2"]}
+{"id": "RQ-18", "query": "What proof do you need for a damaged item claim?", "relevant": ["damaged-item-policy@v1#3"]}
+{"id": "RQ-19", "query": "Will I get a replacement or my money back for a defective product?", "relevant": ["damaged-item-policy@v1#4"]}
+{"id": "RQ-20", "query": "the charger started smoking while plugged in", "relevant": ["damaged-item-policy@v1#5"]}
+{"id": "RQ-21", "query": "My headphones stopped working after two months of normal use", "relevant": ["damaged-item-policy@v1#2", "damaged-item-policy@v1#1"]}
+{"id": "RQ-22", "query": "tracking still says in transit, when can I report it as missing?", "relevant": ["missing-delivery-policy@v1#2"]}
+{"id": "RQ-23", "query": "It says delivered but there's nothing at my door", "relevant": ["missing-delivery-policy@v1#3"]}
+{"id": "RQ-24", "query": "The carrier says they lost my parcel, what now?", "relevant": ["missing-delivery-policy@v1#4"]}
+{"id": "RQ-25", "query": "what does it mean when tracking shows an exception", "relevant": ["missing-delivery-policy@v1#5", "shipping-faq@v1#3"]}
+{"id": "RQ-26", "query": "no estimated delivery date and it shipped a while ago, how long should I wait before complaining?", "relevant": ["missing-delivery-policy@v1#2"]}
+{"id": "RQ-27", "query": "How long does standard delivery usually take?", "relevant": ["shipping-faq@v1#1"]}
+{"id": "RQ-28", "query": "Which delivery companies do you use?", "relevant": ["shipping-faq@v1#2"]}
+{"id": "RQ-29", "query": "why is there no carrier on my order yet", "relevant": ["shipping-faq@v1#2"]}
+{"id": "RQ-30", "query": "what does LABEL_CREATED mean on my tracking page", "relevant": ["shipping-faq@v1#3"]}
+{"id": "RQ-31", "query": "Can support give me a more exact delivery date than the carrier?", "relevant": ["shipping-faq@v1#4"]}
+{"id": "RQ-32", "query": "I moved, can I change where my package is going?", "relevant": ["shipping-faq@v1#5"]}
+{"id": "RQ-33", "query": "is shipping free?", "relevant": ["shipping-faq@v1#6"]}
+{"id": "RQ-34", "query": "how much does express delivery cost", "relevant": ["shipping-faq@v1#6"]}
+{"id": "RQ-35", "query": "out for delivery - will it come today?", "relevant": ["shipping-faq@v1#3"]}
+{"id": "RQ-36", "query": "Do refunds over a hundred dollars need someone to check them?", "relevant": ["refund-policy@v2#5", "damaged-item-policy@v1#4"]}
+{"id": "NEG-01", "query": "What's the weather going to be like in Paris tomorrow?", "relevant": []}
+{"id": "NEG-02", "query": "Can you recommend a good laptop for gaming?", "relevant": []}
+{"id": "NEG-03", "query": "Write me a poem about the ocean", "relevant": []}
+{"id": "NEG-04", "query": "What is your company's stock price?", "relevant": []}
+{"id": "NEG-05", "query": "How do I reset my password?", "relevant": []}
+{"id": "NEG-06", "query": "Do you sell gift cards?", "relevant": []}

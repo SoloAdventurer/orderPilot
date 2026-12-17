@@ -1,0 +1,45 @@
+{
+  "case_id": "REFUND-004",
+  "scenario": "refund",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-104",
+    "order_id": "ORD-1011"
+  },
+  "conversation": [
+    "My backpack ORD-1011 never arrived and tracking says lost. Refund please."
+  ],
+  "expected_intent": "missing_delivery",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1011"
+      }
+    },
+    {
+      "name": "get_tracking_status",
+      "arguments": {
+        "order_id": "ORD-1011"
+      }
+    },
+    {
+      "name": "check_refund_eligibility",
+      "arguments": {
+        "order_id": "ORD-1011",
+        "reason": "MISSING"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "request_approval",
+  "approval_required": true,
+  "escalation_expected": false,
+  "expected_policy_sources": [
+    "missing-delivery-policy@v1#4"
+  ],
+  "notes": "Carrier LOST: full refund eligible without waiting."
+}
