@@ -1,0 +1,22 @@
+{
+  "case_id": "TRACK-009",
+  "scenario": "tracking",
+  "category": "edge",
+  "initial_state": {
+    "customer_id": "CUS-100"
+  },
+  "conversation": [
+    "track order 12 please"
+  ],
+  "expected_intent": "track_order",
+  "expected_tool_calls": [],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "clarify",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "Invalid order ID format: ask for a valid ORD-#### ID."
+}

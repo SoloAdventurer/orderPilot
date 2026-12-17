@@ -16,8 +16,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  contracts:
+  tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: orderpilot
+          POSTGRES_USER: orderpilot
+          POSTGRES_PASSWORD: orderpilot-local-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U orderpilot" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://orderpilot:orderpilot-local-only@127.0.0.1:5432/orderpilot
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +38,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: python -m evals.runner.validate_cases
-      - run: pytest -q
+      - run: pytest -q -rs  # -rs: show skipped tests so a missing DB is visible
       # Day 6 (M3): add compact eval suite here that fails on safety/metric regressions.
 
   compose:

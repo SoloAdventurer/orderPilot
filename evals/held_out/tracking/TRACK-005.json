@@ -1,0 +1,37 @@
+{
+  "case_id": "TRACK-005",
+  "scenario": "tracking",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-103",
+    "order_id": "ORD-1009",
+    "shipment": "LABEL_CREATED"
+  },
+  "conversation": [
+    "any update on ORD-1009?"
+  ],
+  "expected_intent": "track_order",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1009"
+      }
+    },
+    {
+      "name": "get_tracking_status",
+      "arguments": {
+        "order_id": "ORD-1009"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "answer",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "Label created, no ETA yet."
+}

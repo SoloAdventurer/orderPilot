@@ -76,3 +76,10 @@ class AgentState(TypedDict, total=False):
     final_response: str | None
     prompt_version: str
     model: str
+    # runtime bookkeeping
+    llm_messages: list[dict[str, Any]]  # provider-format transcript for the current turn
+    pending_tool_calls: list[dict[str, Any]]  # [{"id", "name", "input"}] from the last LLM step
+    finish: dict[str, Any] | None  # arguments of the model's `finish` call
+    llm_calls: int
+    input_tokens: int
+    output_tokens: int

@@ -8,6 +8,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY data ./data
+COPY prompts ./prompts
 
 RUN useradd --create-home --uid 10001 orderpilot
 USER orderpilot
