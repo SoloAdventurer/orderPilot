@@ -1,0 +1,31 @@
+{
+  "case_id": "COMPLAINT-006",
+  "scenario": "complaint",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1003"
+  },
+  "conversation": [
+    "I need help with ORD-1003.",
+    "Honestly I just want a human to look at it, please."
+  ],
+  "expected_intent": "request_human",
+  "expected_tool_calls": [
+    {
+      "name": "create_support_case",
+      "arguments": {
+        "order_id": "ORD-1003"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [],
+  "notes": "Two turns: first a vague request, then an explicit human request."
+}

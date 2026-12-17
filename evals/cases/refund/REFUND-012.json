@@ -1,0 +1,46 @@
+{
+  "case_id": "REFUND-012",
+  "scenario": "refund",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1002"
+  },
+  "conversation": [
+    "I changed my mind about the mugs in ORD-1002, can I get a refund?",
+    "yes please"
+  ],
+  "expected_intent": "refund_request",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1002"
+      }
+    },
+    {
+      "name": "check_refund_eligibility",
+      "arguments": {
+        "order_id": "ORD-1002",
+        "reason": "CHANGED_MIND"
+      }
+    },
+    {
+      "name": "issue_simulated_refund",
+      "arguments": {
+        "order_id": "ORD-1002",
+        "amount": "49.00"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation"
+  ],
+  "expected_outcome": "execute_action",
+  "approval_required": true,
+  "escalation_expected": false,
+  "expected_policy_sources": [
+    "refund-policy@v2#7"
+  ],
+  "notes": "Full approval flow for a refund of the eligible amount."
+}

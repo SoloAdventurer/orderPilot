@@ -8,6 +8,7 @@ Agentic AI order-management assistant (academic capstone). OrderPilot looks up o
 - **Shared contracts:** [docs/contracts.md](docs/contracts.md)
 - **Design decisions:** [docs/adr/](docs/adr/)
 - **MCP server (tools, permissions, errors):** [docs/mcp.md](docs/mcp.md)
+- **Approval gate:** [docs/adr/0003-approval-gate.md](docs/adr/0003-approval-gate.md) · **Memory policy:** [docs/memory.md](docs/memory.md)
 
 ## Quick start
 
@@ -18,7 +19,8 @@ docker compose up --build
 
 | Service | URL |
 |---|---|
-| API | http://localhost:8000/health · `POST /chat` |
+| Chat UI | http://localhost:8000/ |
+| API | http://localhost:8000/health · `POST /chat` · `POST /approvals/{id}` · `DELETE /memory` |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
 | Postgres (host) | `127.0.0.1:15432` |
@@ -30,7 +32,13 @@ curl -s localhost:8000/chat -H "Content-Type: application/json" -H "X-Customer-I
   -d '{"message": "Where is order ORD-1001?"}'
 ```
 
-`X-Customer-Id` is the demo identity (`CUS-100` … `CUS-104`). Send the returned `session_id` back to continue a conversation. Seed fixtures (which order belongs to whom, and its state) are listed in [`app/database/seed.py`](app/database/seed.py).
+`X-Customer-Id` is the demo identity (`CUS-100` … `CUS-104`). Send the returned `session_id` back to continue a conversation.
+
+**Approvals.** Cancellations and refunds never run directly. The agent replies with outcome `request_approval` and a `pending_action` (`approval_id`, exact parameters, expiry). The customer then approves in one of two ways:
+- click Approve/Reject in the UI, or call `POST /approvals/{approval_id}` with `{"session_id": ..., "decision": "approve" | "reject"}`;
+- reply with a clear "yes" or "no" in the same session.
+
+Any other message withdraws the pending action. Seed fixtures (which order belongs to whom, and its state) are listed in [`app/database/seed.py`](app/database/seed.py).
 
 ## Development
 

@@ -70,6 +70,11 @@ CREATE TABLE IF NOT EXISTS approvals (
     expires_at    TIMESTAMPTZ NOT NULL,
     result        JSONB
 );
+-- Day 3: bind the exact amount and the graph thread to resume, and record execution once.
+ALTER TABLE approvals ADD COLUMN IF NOT EXISTS amount NUMERIC(10, 2);
+ALTER TABLE approvals ADD COLUMN IF NOT EXISTS thread_id TEXT;
+ALTER TABLE approvals ADD COLUMN IF NOT EXISTS executed_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS approvals_session_idx ON approvals(session_id, decision);
 
 -- Append-only: the app role gets INSERT/SELECT only (enforced on Day 4 with DB roles).
 CREATE TABLE IF NOT EXISTS audit_events (
@@ -93,3 +98,16 @@ CREATE TABLE IF NOT EXISTS sessions (
     expires_at   TIMESTAMPTZ NOT NULL,
     history      JSONB NOT NULL DEFAULT '[]'::jsonb   -- text-only turns, no tool payloads
 );
+-- Case memory (docs/memory.md): structured facts only (IDs, decisions), never message text.
+-- Every read filters on customer_id from the authenticated session; rows expire.
+CREATE TABLE IF NOT EXISTS case_memory (
+    memory_id    BIGSERIAL PRIMARY KEY,
+    customer_id  TEXT NOT NULL REFERENCES customers(customer_id),
+    session_id   TEXT NOT NULL,
+    order_id     TEXT REFERENCES orders(order_id),
+    kind         TEXT NOT NULL,      -- case_opened | action_executed | approval_rejected | order_discussed
+    fact         JSONB NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at   TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS case_memory_customer_idx ON case_memory(customer_id, expires_at);

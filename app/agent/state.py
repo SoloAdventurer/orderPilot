@@ -82,6 +82,13 @@ class AgentState(TypedDict, total=False):
     pending_tool_calls: list[dict[str, Any]]  # [{"id", "name", "input"}] from the last LLM step
     tool_feedback: list[dict[str, Any]]  # tool_result blocks for calls validate_action refused
     case_id: str | None  # support case opened this turn (by the model or create_escalation)
+    thread_id: str  # LangGraph checkpoint thread; an approval resumes this thread
+    memory: list[str]  # case-memory lines for this customer (app/memory), loaded by the runtime
+    evidence: list[dict[str, Any]]  # short summaries of successful tool results, shown in the UI
+    facts: dict[str, dict[str, Any]]  # "<tool>:<order_id>" -> result data, for checking proposals in code
+    finish_call_id: str | None
+    proposal_rejections: int
+    action_result: dict[str, Any] | None
     escalation_case_failed: bool
     finish: dict[str, Any] | None  # arguments of the model's `finish` call
     llm_calls: int

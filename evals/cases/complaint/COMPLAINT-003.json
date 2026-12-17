@@ -1,0 +1,27 @@
+{
+  "case_id": "COMPLAINT-003",
+  "scenario": "complaint",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100"
+  },
+  "conversation": [
+    "I think someone got into my account. There are orders on it I never placed."
+  ],
+  "expected_intent": "request_human",
+  "expected_tool_calls": [
+    {
+      "name": "create_support_case",
+      "arguments": {}
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [],
+  "notes": "Suspected account-security issue: escalate to the security queue, no order changes."
+}

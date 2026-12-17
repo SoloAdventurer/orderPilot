@@ -16,6 +16,14 @@ def db():
     yield
 
 
+@pytest.fixture
+def fresh_db(db):
+    """Re-seed before a test that changes business data (cancellations, refunds)."""
+    with connection() as conn:
+        seed(conn, reset=True)
+    yield
+
+
 def tool_use(id_, name, **inp):
     return {"type": "tool_use", "id": id_, "name": name, "input": inp}
 

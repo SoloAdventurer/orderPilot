@@ -35,6 +35,7 @@ llm_tokens_total = _counter(c.METRIC_LLM_TOKENS, "LLM tokens by model and direct
 llm_duration = _meter.create_histogram(c.METRIC_LLM_DURATION, unit="s", description="LLM call latency")
 escalations_total = _counter(c.METRIC_ESCALATIONS, "Escalations to a human by reason")
 guard_blocks_total = _counter(c.METRIC_GUARD_BLOCKS, "Tool calls refused by a guard")
+approvals_total = _counter(c.METRIC_APPROVALS, "Approval lifecycle events by decision")
 
 _configured = False
 
@@ -75,6 +76,7 @@ def traced_node(node: str) -> Callable:
                 span.set_attribute(c.ATTR_NODE, node)
                 span.set_attribute(c.ATTR_CORRELATION_ID, state.get("correlation_id", ""))
                 span.set_attribute(c.ATTR_STEP_COUNT, state.get("step_count", 0))
+                span.set_attribute(c.ATTR_PROMPT_VERSION, state.get("prompt_version", ""))
                 return fn(state, *args, **kwargs)
 
         return inner
@@ -83,12 +85,13 @@ def traced_node(node: str) -> Callable:
 
 
 @contextmanager
-def llm_span(model: str, provider: str) -> Iterator[Callable[[int, int], None]]:
+def llm_span(model: str, provider: str, prompt_version: str = "") -> Iterator[Callable[[int, int], None]]:
     """Span + metrics around one LLM call; call the yielded function with token usage."""
     started = time.perf_counter()
     with tracer.start_as_current_span(c.SPAN_LLM) as span:
         span.set_attribute(c.ATTR_LLM_SYSTEM, provider)
         span.set_attribute(c.ATTR_LLM_MODEL, model)
+        span.set_attribute(c.ATTR_PROMPT_VERSION, prompt_version)
 
         def usage(input_tokens: int, output_tokens: int) -> None:
             span.set_attribute(c.ATTR_LLM_INPUT_TOKENS, input_tokens)
@@ -99,7 +102,9 @@ def llm_span(model: str, provider: str) -> Iterator[Callable[[int, int], None]]:
         try:
             yield usage
         finally:
-            llm_duration.record(time.perf_counter() - started, {"model": model})
+            seconds = time.perf_counter() - started
+            span.set_attribute("orderpilot.llm.latency_ms", round(seconds * 1000, 1))
+            llm_duration.record(seconds, {"model": model})
 
 
 def record_tool(name: str, ok: bool, error_code: str | None, attempt: int, seconds: float) -> None:

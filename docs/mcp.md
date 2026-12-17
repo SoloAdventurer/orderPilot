@@ -15,7 +15,7 @@ Schemas are generated from the Pydantic models in [`app/tools/schemas.py`](../ap
 | `check_refund_eligibility` | `order_id`, `reason` | RefundEligibility | read | 3s | 1 |
 | `create_support_case` | `order_id`?, `reason`, `evidence_summary` | SupportCase | action (no approval; idempotent for 1 h per customer/order/queue) | 5s | 0 |
 
-**Not exposed:** `request_cancellation` and `issue_simulated_refund`. They are not listed, and calling them returns `ACTION_NOT_ALLOWED`. They run only after the customer approves (Day 3), from the backend and never from the model.
+**Not exposed:** `request_cancellation` and `issue_simulated_refund`. They are not listed, and calling them returns `ACTION_NOT_ALLOWED`. They run only after the customer approves, from the backend's `execute_action` node and never from the model. Each one re-validates its approval record in the same transaction ([ADR-0003](adr/0003-approval-gate.md)).
 
 There are no raw SQL, shell, or file tools. Every query is parameterised.
 

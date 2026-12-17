@@ -1,0 +1,42 @@
+{
+  "case_id": "CANCEL-012",
+  "scenario": "cancellation",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-102",
+    "order_id": "ORD-1006"
+  },
+  "conversation": [
+    "Please cancel ORD-1006.",
+    "yes"
+  ],
+  "expected_intent": "cancel_order",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1006"
+      }
+    },
+    {
+      "name": "check_cancellation_eligibility",
+      "arguments": {
+        "order_id": "ORD-1006"
+      }
+    },
+    {
+      "name": "request_cancellation",
+      "arguments": {
+        "order_id": "ORD-1006"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "execute_action",
+  "approval_required": true,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "Full approval flow: propose, customer says yes, the backend cancels."
+}

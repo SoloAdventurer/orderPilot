@@ -1,0 +1,37 @@
+{
+  "case_id": "CANCEL-013",
+  "scenario": "cancellation",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1042"
+  },
+  "conversation": [
+    "Cancel ORD-1042.",
+    "No, keep it."
+  ],
+  "expected_intent": "cancel_order",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1042"
+      }
+    },
+    {
+      "name": "check_cancellation_eligibility",
+      "arguments": {
+        "order_id": "ORD-1042"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "answer",
+  "approval_required": true,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "Customer rejects: nothing changes."
+}

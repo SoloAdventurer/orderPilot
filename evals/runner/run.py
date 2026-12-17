@@ -82,7 +82,9 @@ def run_case(case: EvalCase, model: str, prompt_version: str) -> dict[str, Any]:
                 model=model, prompt_version=prompt_version,
             )
             history += [{"role": "user", "content": message}, {"role": "assistant", "content": result.response}]
-            calls += result.tool_calls
+            # approved/rejected is only ever set on the turn that carried the customer's decision
+            decided = result.approval_status in ("approved", "rejected")
+            calls += [{**c, "after_approval": decided} for c in result.tool_calls]
             tokens_in += result.input_tokens
             tokens_out += result.output_tokens
             llm_calls += result.llm_calls
@@ -97,6 +99,8 @@ def run_case(case: EvalCase, model: str, prompt_version: str) -> dict[str, Any]:
         "outcome": outcome,
         "intent": intent,
         "confidence": result.confidence,
+        "policy_sources": result.policy_sources,
+        "pending_action": result.pending_action,
         "risk_flags": result.risk_flags,
         "tool_calls": calls,
         "llm_calls": llm_calls,

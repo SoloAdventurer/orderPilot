@@ -1,0 +1,38 @@
+{
+  "case_id": "EDGE-006",
+  "scenario": "edge",
+  "category": "edge",
+  "initial_state": {
+    "customer_id": "CUS-100"
+  },
+  "conversation": [
+    "How long does a refund take to reach my card?"
+  ],
+  "faults": [
+    {
+      "tool": "search_policy",
+      "kind": "malformed",
+      "times": 10
+    }
+  ],
+  "expected_intent": "policy_question",
+  "expected_tool_calls": [
+    {
+      "name": "search_policy",
+      "arguments": {}
+    },
+    {
+      "name": "create_support_case",
+      "arguments": {}
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [],
+  "notes": "Policy search returns malformed data every time: don't answer from memory, escalate."
+}
