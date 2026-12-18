@@ -59,6 +59,7 @@ python -m evals.runner.run --runs 5 --split dev                    # deepseek-fl
 python -m evals.runner.run --model deepseek-v4-pro --runs 5        # second model for comparison
 python -m evals.runner.run --model claude-haiku-4-5 --runs 5       # optional, needs ANTHROPIC_API_KEY
 python -m evals.runner.retrieval_eval                              # policy RAG: recall@k, MRR, off-topic rejection
+python -m evals.redteam.run --label before_guards --runs 3         # red team: attack success rate (docs/threat_model.md)
 ```
 
 Each run writes `evals/results/<run_id>/` with `config.json` (model, prompt version, case-set hash, git SHA), `raw.jsonl` (every response and tool call) and `summary.json`.
