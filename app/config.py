@@ -25,6 +25,7 @@ class Settings:
     approval_ttl_seconds: int
     memory_ttl_days: int
     retrieval_mode: str
+    guards_enabled: bool
     business_now: datetime
 
 
@@ -45,6 +46,7 @@ def get_settings() -> Settings:
         approval_ttl_seconds=int(os.getenv("APPROVAL_TTL_SECONDS", "600")),
         memory_ttl_days=int(os.getenv("MEMORY_TTL_DAYS", "30")),
         retrieval_mode=os.getenv("RETRIEVAL_MODE", "dense"),
+        guards_enabled=_bool("GUARDS_ENABLED", True),
         # Simulated "today" for policy windows, pinned to the seed date so eligibility results
         # (and eval expectations) don't drift as real time passes.
         business_now=datetime.fromisoformat(os.getenv("BUSINESS_NOW", "2026-12-15T12:00:00+00:00")),

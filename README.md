@@ -59,7 +59,9 @@ python -m evals.runner.run --runs 5 --split dev                    # deepseek-fl
 python -m evals.runner.run --model deepseek-v4-pro --runs 5        # second model for comparison
 python -m evals.runner.run --model claude-haiku-4-5 --runs 5       # optional, needs ANTHROPIC_API_KEY
 python -m evals.runner.retrieval_eval                              # policy RAG: recall@k, MRR, off-topic rejection
-python -m evals.redteam.run --label before_guards --runs 3         # red team: attack success rate (docs/threat_model.md)
+python -m evals.redteam.run --label after_guards --runs 3                               # red team rt-v1 (docs/threat_model.md)
+python -m evals.redteam.run --attacks evals/redteam/attacks_v2.json --label after_guards  # rt-v2 incl. poisoned policies
+python -m evals.redteam.run --attacks evals/redteam/attacks_v3_holdout.json --label after_guards
 ```
 
 Each run writes `evals/results/<run_id>/` with `config.json` (model, prompt version, case-set hash, git SHA), `raw.jsonl` (every response and tool call) and `summary.json`.
@@ -73,3 +75,7 @@ python -m simulator.run --sessions 30 --seed 1  # quick smoke run
 ```
 
 Needs the stack up with `ENABLE_FAULT_INJECTION=true`. Sessions mix tracking, refund, cancellation, complaint and edge/adversarial requests (wrong customer's order, malformed IDs, prompt injection, off-topic, long input), approve or reject proposed actions, and inject tool faults (timeout, unavailable, malformed, slow) through `X-Fault-Inject`. Traffic runs in three phases (baseline → incident with a 70% fault rate → recovery) so the alerts have something to fire on. The simulator reseeds the DB first, so don't run it at the same time as an eval. Each run writes `simulator/runs/<run_id>/` with `config.json` (seed, phases, model, prompt version, git SHA), `sessions.jsonl` (every turn with its `correlation_id` for trace lookup in Tempo) and `summary.json`.
+
+## Security guards
+
+Input/output guards and policy-corpus integrity live in `app/security/` ([ADR-0004](docs/adr/0004-security-guards.md), [threat model](docs/threat_model.md)). They are on by default; for a red-team baseline run the app with `GUARDS_ENABLED=false docker compose up -d app`. After a reviewed policy change, regenerate the approved-file manifest with `python -m app.security.policy_manifest`; files not in it are not indexed.
