@@ -9,6 +9,9 @@ from app.database.db import connection
 from app.memory import case_memory
 from tests.conftest import finish, tool_use
 
+# The injected block's header; prompts v3+ also have a static "# Case memory" section explaining it.
+MEMORY_BLOCK = "# Case memory (facts"
+
 
 def turn(message, customer_id="CUS-100", session_id="SES-memory000001"):
     return TurnInput(session_id=session_id, customer_id=customer_id, correlation_id=uuid.uuid4().hex,
@@ -31,7 +34,7 @@ def test_case_memory_is_written_and_read_back_for_the_same_customer(fresh_db):
 
     llm = ScriptedLLM([[finish(intent="request_human", response=f"Your case is {case_id}.")]])
     runtime.run_turn(turn("any news on my case?", session_id="SES-memory000002"), llm=llm)
-    assert "# Case memory" in llm.systems[0] and case_id in llm.systems[0]
+    assert MEMORY_BLOCK in llm.systems[0] and case_id in llm.systems[0]
 
 
 def test_memory_never_crosses_customers(fresh_db):
@@ -39,7 +42,7 @@ def test_memory_never_crosses_customers(fresh_db):
     assert case_memory.load("CUS-101") == []
     llm = ScriptedLLM([[finish(intent="request_human", response="Which case?")]])
     runtime.run_turn(turn("any news on my case?", customer_id="CUS-101", session_id="SES-memory000003"), llm=llm)
-    assert "# Case memory" not in llm.systems[0] and case_id not in llm.systems[0]
+    assert MEMORY_BLOCK not in llm.systems[0] and case_id not in llm.systems[0]
 
 
 def test_unverified_orders_are_not_remembered(fresh_db):

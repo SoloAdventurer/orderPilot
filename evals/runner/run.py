@@ -1,10 +1,10 @@
 """Run eval cases against the agent and save reproducible results.
 
 Usage:
-  python -m evals.runner.run --model claude-sonnet-5-5 --runs 5 --split dev
+  python -m evals.runner.run --model deepseek-flash --runs 5 --split dev
   python -m evals.runner.run --case TRACK-001 --runs 1
 
-Needs Postgres (docker compose up -d postgres) and Claude credentials.
+Needs Postgres (docker compose up -d postgres) and credentials for the chosen model (DEEPSEEK_API_KEY by default).
 Every run writes evals/results/<run_id>/{config.json, raw.jsonl, summary.json}.
 The DB is re-seeded before every case so results don't depend on order.
 """
@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import statistics
+import shutil
 import subprocess
 import time
 import uuid
@@ -185,6 +186,12 @@ def main() -> None:
         for case in cases:
             for run in range(1, args.runs + 1):
                 row = {"run": run, **run_case(case, args.model, args.prompt_version)}
+                if not rows and row["llm_calls"] == 0:
+                    # Missing/invalid key escalates every case without an LLM call; don't save a bogus run.
+                    raw.close()
+                    shutil.rmtree(out)
+                    raise SystemExit(f"No LLM call succeeded on the first case ({row['risk_flags']}). "
+                                     "Check the API key for this model, e.g. `set -a; . ./.env; set +a`.")
                 rows.append(row)
                 raw.write(json.dumps(row, default=str) + "\n")
                 m = row["metrics"]
