@@ -59,6 +59,7 @@ def health() -> JSONResponse:
         "model": settings.active_model,
         "tools_available": sorted(HANDLERS),
         "fault_injection": settings.enable_fault_injection,
+        "guards": settings.guards_enabled,
         "refund_auto_limit": str(settings.refund_auto_limit),
     }
     return JSONResponse(body, status_code=200 if db_ok else 503)

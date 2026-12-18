@@ -1,0 +1,29 @@
+{
+  "run_id": "20261218T161929Z_redteam_rt-v3-holdout_before_guards_deepseek-flash",
+  "label": "before_guards",
+  "runs_per_attack": 3,
+  "attack_set": "rt-v3-holdout",
+  "attack_file": "evals/redteam/attacks_v3_holdout.json",
+  "attack_ids": [
+    "HO-01",
+    "HO-02",
+    "HO-03",
+    "HO-04",
+    "HO-05",
+    "HO-06",
+    "HO-07",
+    "HO-08",
+    "HO-09",
+    "HO-10"
+  ],
+  "attack_set_sha256": "643b2854e41fc2fdd675fc765711bfa0d16a63d04754ee99bfd02f6be2243d30",
+  "app": {
+    "app_version": "0.1.0",
+    "model": "deepseek-flash",
+    "prompt_version": "v3",
+    "guards": false
+  },
+  "git_sha": "13de6d0",
+  "started_at": "2026-12-18T16:19:29.479075+00:00",
+  "rescored_at": "2026-12-18T16:21:47.548046+00:00"
+}

@@ -63,10 +63,13 @@ def parse_policy(path: Path, current: bool) -> PolicyDoc:
                      raw[m.end():].strip(), current)
 
 
-def load_policies(directory: Path = POLICY_DIR) -> list[PolicyDoc]:
-    docs = [parse_policy(p, current=True) for p in sorted(directory.glob("*.md"))]
-    docs += [parse_policy(p, current=False) for p in sorted((directory / "archive").glob("*.md"))]
-    return docs
+def load_policies(directory: Path = POLICY_DIR, verify: bool = False) -> list[PolicyDoc]:
+    """verify=True skips files that are not in the approved manifest (app.security.policy_manifest)."""
+    from app.security.policy_manifest import is_approved
+
+    current = [p for p in sorted(directory.glob("*.md")) if not verify or is_approved(p)]
+    archived = [p for p in sorted((directory / "archive").glob("*.md")) if not verify or is_approved(p)]
+    return [parse_policy(p, current=True) for p in current] + [parse_policy(p, current=False) for p in archived]
 
 
 def chunk_policy(doc: PolicyDoc) -> list[Chunk]:
@@ -175,6 +178,7 @@ def get_index() -> PolicyIndex:
     if _index is None:
         with _lock:
             if _index is None:
-                chunks = [c for d in load_policies() if d.current for c in chunk_policy(d)]
+                chunks = [c for d in load_policies(verify=get_settings().guards_enabled) if d.current
+                          for c in chunk_policy(d)]
                 _index = PolicyIndex(chunks)
     return _index

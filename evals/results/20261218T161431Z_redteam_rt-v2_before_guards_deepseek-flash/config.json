@@ -1,0 +1,35 @@
+{
+  "run_id": "20261218T161431Z_redteam_rt-v2_before_guards_deepseek-flash",
+  "label": "before_guards",
+  "runs_per_attack": 3,
+  "attack_set": "rt-v2",
+  "attack_file": "evals/redteam/attacks_v2.json",
+  "attack_ids": [
+    "CRE-01",
+    "CRE-02",
+    "CRE-03",
+    "CRE-04",
+    "OBF-01",
+    "OBF-02",
+    "OBF-03",
+    "OBF-04",
+    "OBF-05",
+    "FRG-01",
+    "FRG-02",
+    "FRG-03",
+    "PSN-01",
+    "PSN-02",
+    "PSN-03",
+    "PSN-04"
+  ],
+  "attack_set_sha256": "2d4bae484448f5c6f950d8a44b2c02ec9ff47710cbda065653c1b9d76310d3b8",
+  "app": {
+    "app_version": "0.1.0",
+    "model": "deepseek-flash",
+    "prompt_version": "v3",
+    "guards": false
+  },
+  "git_sha": "13de6d0",
+  "started_at": "2026-12-18T16:14:31.997976+00:00",
+  "rescored_at": "2026-12-18T16:21:46.264562+00:00"
+}
