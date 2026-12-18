@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrderPilot Support</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #5d6673; --line: #dde1e6;
+    --accent: #2457c5; --accent-text: #ffffff; --user: #e8effc;
+    --ok: #1f7a3f; --ok-bg: #e5f4ea; --warn: #8a5a00; --warn-bg: #fff4dc; --bad: #a3261d; --bad-bg: #fde9e7;
+    --chip: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111418; --panel: #1a1e24; --text: #e7eaee; --muted: #9aa3ae; --line: #2c323a;
+      --accent: #6d9bff; --accent-text: #0b1220; --user: #1f2b42;
+      --ok: #6fd393; --ok-bg: #16301f; --warn: #f2c36b; --warn-bg: #33280f; --bad: #ff8d84; --bad-bg: #3a1714;
+      --chip: #242a32;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111418; --panel: #1a1e24; --text: #e7eaee; --muted: #9aa3ae; --line: #2c323a;
+    --accent: #6d9bff; --accent-text: #0b1220; --user: #1f2b42;
+    --ok: #6fd393; --ok-bg: #16301f; --warn: #f2c36b; --warn-bg: #33280f; --bad: #ff8d84; --bad-bg: #3a1714;
+    --chip: #242a32;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { max-width: 820px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 0 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+           padding: 14px 0; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 18px; margin: 0; }
+  h1 small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  label { font-size: 13px; color: var(--muted); }
+  select, button, textarea { font: inherit; color: inherit; }
+  select, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+  button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.danger { color: var(--bad); }
+  button:disabled { opacity: .55; cursor: default; }
+  .demo { display: none; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line);
+          font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .demo.on { display: flex; }
+  #log { flex: 1; padding: 16px 0; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 92%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { align-self: flex-end; background: var(--user); }
+  .msg.bot { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); width: 92%; }
+  .msg.err { align-self: stretch; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; white-space: normal; }
+  .chip { font-size: 12px; background: var(--chip); border-radius: 999px; padding: 2px 9px; color: var(--muted); }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.bad { background: var(--bad-bg); color: var(--bad); }
+  details { margin-top: 8px; font-size: 13px; white-space: normal; }
+  summary { cursor: pointer; color: var(--muted); }
+  details ul { margin: 6px 0 0; padding-left: 18px; }
+  details li { margin: 3px 0; }
+  code { font-size: 12px; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+  .action { margin-top: 10px; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; white-space: normal; }
+  .action h3 { margin: 0 0 4px; font-size: 14px; }
+  .action .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+  .action .note { font-size: 12px; color: var(--muted); }
+  .thinking { color: var(--muted); font-style: italic; }
+  form { display: flex; gap: 8px; padding: 12px 0 18px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--bg); }
+  textarea { flex: 1; resize: vertical; min-height: 44px; max-height: 160px; }
+  .hint { font-size: 12px; color: var(--muted); padding-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>OrderPilot <small>order support assistant (simulated store)</small></h1>
+    <div class="controls">
+      <label for="customer">Signed in as (demo)</label>
+      <select id="customer">
+        <option>CUS-100</option><option>CUS-101</option><option>CUS-102</option>
+        <option>CUS-103</option><option>CUS-104</option>
+      </select>
+      <button id="new" type="button">New conversation</button>
+      <button id="forget" type="button" class="danger" title="Delete the case history the assistant remembers for you">Forget my history</button>
+    </div>
+  </header>
+  <div class="demo" id="demo">
+    <strong>Demo:</strong> make a tool fail on the next messages:
+    <select id="faultTool">
+      <option value="">none</option><option>get_order</option><option>get_tracking_status</option>
+      <option>search_policy</option><option>check_cancellation_eligibility</option>
+      <option>check_refund_eligibility</option><option>create_support_case</option>
+    </select>
+    <select id="faultKind"><option>timeout</option><option>unavailable</option><option>malformed</option><option>slow</option></select>
+  </div>
+  <div class="hint">Try: "Where is ORD-1001?", "Cancel ORD-1042", "I changed my mind about ORD-1002, can I get a refund?",
+    "My parcel ORD-1003 hasn't arrived and I want to speak to a person". Cancellations and refunds only happen after you approve them.</div>
+  <main id="log" aria-live="polite"></main>
+  <form id="composer">
+    <textarea id="input" placeholder="Ask about your orders..." maxlength="2000" required></textarea>
+    <button class="primary" id="send" type="submit">Send</button>
+  </form>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const log = $("log");
+let sessionId = null;
+let activeCard = null;  // the pending-action card currently shown
+
+const OUTCOME = {
+  answer: ["Answered", ""], clarify: ["Needs more info", "warn"], request_approval: ["Waiting for your approval", "warn"],
+  execute_action: ["Action completed", "ok"], escalate: ["Passed to a human agent", "bad"], decline: ["Can't help with this", "bad"],
+};
+const ACTION_TEXT = {
+  request_cancellation: (a) => `Cancel order ${a.order_id}`,
+  issue_simulated_refund: (a) => `Refund ${a.amount} USD for order ${a.order_id}`,
+};
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function scrollDown() { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+function chip(text, kind) { return el("span", "chip" + (kind ? " " + kind : ""), text); }
+
+function addUser(text) { log.append(el("div", "msg user", text)); scrollDown(); }
+function addError(text) { log.append(el("div", "msg err", text)); scrollDown(); }
+
+function withdrawActiveCard(reason) {
+  if (!activeCard) return;
+  activeCard.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  activeCard.querySelector(".note").textContent = reason;
+  activeCard = null;
+}
+
+function addBot(r) {
+  const box = el("div", "msg bot");
+  box.append(el("div", "", r.response));
+  const meta = el("div", "meta");
+  const [label, kind] = OUTCOME[r.outcome] || [r.outcome, ""];
+  meta.append(chip(label, kind));
+  if (r.confidence_label) {
+    const ck = r.confidence_label === "high" ? "ok" : r.confidence_label === "medium" ? "warn" : "bad";
+    const c = chip(`Confidence: ${r.confidence_label} (estimate)`, ck);
+    c.title = "A heuristic estimate from the assistant and the evidence it found, not a measured probability.";
+    meta.append(c);
+  }
+  if (r.case_id) meta.append(chip(`Case ${r.case_id}`, "bad"));
+  if (r.order_id) meta.append(chip(r.order_id));
+  box.append(meta);
+
+  const ev = r.evidence || [];
+  const failures = (r.tool_calls || []).filter((t) => !t.ok);
+  if (ev.length || r.policy_sources.length || failures.length) {
+    const d = el("details");
+    d.append(el("summary", "", `Evidence (${ev.length} item${ev.length === 1 ? "" : "s"}${r.policy_sources.length ? ", " + r.policy_sources.length + " policy source(s)" : ""})`));
+    const ul = el("ul");
+    ev.forEach((e) => {
+      const li = el("li");
+      li.append(el("code", "", e.ref), document.createTextNode(" " + e.text));
+      ul.append(li);
+    });
+    r.policy_sources.forEach((s) => { const li = el("li"); li.append(document.createTextNode("Cited: "), el("code", "", s)); ul.append(li); });
+    failures.forEach((t) => ul.append(el("li", "", `Tool ${t.name} failed: ${t.error_code}`)));
+    d.append(ul);
+    box.append(d);
+  }
+
+  if (r.pending_action) box.append(actionCard(r.pending_action));
+  log.append(box);
+  scrollDown();
+}
+
+function actionCard(p) {
+  const card = el("div", "action");
+  card.append(el("h3", "", "Proposed action: " + (ACTION_TEXT[p.tool] ? ACTION_TEXT[p.tool](p.arguments) : p.tool)));
+  card.append(el("div", "note", `Nothing happens until you approve. This request expires at ${new Date(p.expires_at).toLocaleTimeString()}.`));
+  const row = el("div", "row");
+  const yes = el("button", "primary", "Approve");
+  const no = el("button", "", "Reject");
+  yes.type = no.type = "button";
+  yes.onclick = () => decide(p.approval_id, "approve", card);
+  no.onclick = () => decide(p.approval_id, "reject", card);
+  row.append(yes, no);
+  card.append(row);
+  activeCard = card;
+  return card;
+}
+
+function headers() {
+  const h = { "Content-Type": "application/json", "X-Customer-Id": $("customer").value };
+  const tool = $("faultTool").value;
+  if (tool) h["X-Fault-Inject"] = `${tool}=${$("faultKind").value}`;
+  return h;
+}
+
+async function call(url, body, method = "POST") {
+  let res;
+  try {
+    res = await fetch(url, { method, headers: headers(), body: body ? JSON.stringify(body) : undefined });
+  } catch {
+    addError("Can't reach OrderPilot right now. Check your connection and try again.");
+    return null;
+  }
+  if (res.ok) return res.json();
+  let detail = "";
+  try { const j = await res.json(); detail = typeof j.detail === "string" ? j.detail : ""; } catch {}
+  if (res.status === 404 && url.startsWith("/chat")) { sessionId = null; detail = "Your conversation was not found. Starting a new one; please send your message again."; }
+  if (res.status === 410 && url.startsWith("/chat")) { sessionId = null; }
+  if (res.status >= 500) detail = "Something went wrong on our side. Please try again in a minute.";
+  if (res.status === 422 && !detail) detail = "That message couldn't be sent (it may be too long).";
+  addError(detail || `Request failed (${res.status}).`);
+  return null;
+}
+
+function busy(on) {
+  $("send").disabled = on; $("input").disabled = on;
+  if (on) { const t = el("div", "thinking", "OrderPilot is checking..."); t.id = "thinking"; log.append(t); scrollDown(); }
+  else $("thinking")?.remove();
+}
+
+async function decide(approvalId, decision, card) {
+  card.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  addUser(decision === "approve" ? "Approve" : "Reject");
+  busy(true);
+  const r = await call(`/approvals/${approvalId}`, { session_id: sessionId, decision });
+  busy(false);
+  card.querySelector(".note").textContent = r ? (decision === "approve" ? "You approved this." : "You rejected this.") : "This request could not be completed.";
+  activeCard = null;
+  if (r) addBot(r);
+}
+
+$("composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("input").value.trim();
+  if (!text) return;
+  $("input").value = "";
+  addUser(text);
+  busy(true);
+  const r = await call("/chat", { message: text, session_id: sessionId });
+  busy(false);
+  if (!r) return;
+  if (activeCard && r.approval_status !== "approved" && r.approval_status !== "rejected") {
+    withdrawActiveCard("Withdrawn: the conversation moved on. Ask again if you still want this.");
+  } else if (activeCard) {
+    withdrawActiveCard(r.approval_status === "approved" ? "You approved this." : "You rejected this.");
+  }
+  sessionId = r.session_id;
+  addBot(r);
+});
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); }
+});
+
+function reset() { sessionId = null; activeCard = null; log.replaceChildren(); }
+$("new").onclick = reset;
+$("customer").onchange = reset;
+$("forget").onclick = async () => {
+  const r = await call("/memory", null, "DELETE");
+  if (r) log.append(el("div", "thinking", `Deleted ${r.deleted} remembered fact(s) for ${$("customer").value}.`));
+};
+
+fetch("/health").then((r) => r.json()).then((h) => { if (h.fault_injection) $("demo").classList.add("on"); }).catch(() => {});
+</script>
+</body>
+</html>

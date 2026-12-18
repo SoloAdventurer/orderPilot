@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from app.config import get_settings
 from app.database.db import connection
+from app.tools.actions import already_refunded
 from app.tools.orders import owned_order_row
 from app.tools.schemas import (
     CancellationEligibility,
@@ -63,6 +64,7 @@ def check_refund_eligibility(ctx: ToolContext, inp: CheckRefundEligibilityInput)
         order = owned_order_row(conn, ctx, inp.order_id)
         ship = conn.execute("SELECT status, last_update FROM shipments WHERE order_id = %s",
                             (inp.order_id,)).fetchone()
+        refunded = already_refunded(conn, inp.order_id)
     status = OrderStatus(order["status"])
     total = order["total"]
 
@@ -71,7 +73,7 @@ def check_refund_eligibility(ctx: ToolContext, inp: CheckRefundEligibilityInput)
         return RefundEligibility(order_id=inp.order_id, decision=decision, max_refund_amount=amount,
                                  missing_information=missing or [], policy_source_ids=sources)
 
-    if status in (OrderStatus.CANCELLED, OrderStatus.RETURNED):
+    if refunded or status in (OrderStatus.CANCELLED, OrderStatus.RETURNED):
         return result(EligibilityDecision.INELIGIBLE, [f"{REFUND}#6"])
     if status in (OrderStatus.PENDING, OrderStatus.PROCESSING):
         return result(EligibilityDecision.INELIGIBLE, [f"{REFUND}#6", f"{CANCEL}#2"])

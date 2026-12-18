@@ -1,0 +1,16 @@
+{
+  "run_id": "20261217T190135Z_retrieval_dense",
+  "mode": "dense",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "index": "faiss.IndexFlatIP (cosine)",
+  "chunking": "one chunk per '## N.' policy section, current versions only",
+  "n_chunks": 28,
+  "min_score": 0.55,
+  "k": [
+    1,
+    3,
+    5
+  ],
+  "queries_sha256": "25a755587874fb494ad2c00fcfa923e64c0a07e996f50a157184aedb41f1565e",
+  "git_sha": "5e2568d"
+}

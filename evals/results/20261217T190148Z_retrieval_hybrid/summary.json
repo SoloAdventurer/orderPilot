@@ -1,0 +1,17 @@
+{
+  "n_positive": 36,
+  "n_negative": 6,
+  "recall@1": 0.7778,
+  "recall@3": 0.8611,
+  "recall@5": 0.9167,
+  "mrr": 0.8319,
+  "positive_wrongly_rejected": 2,
+  "negative_correctly_rejected": 5,
+  "misses_at_3": [
+    "RQ-10",
+    "RQ-11",
+    "RQ-20",
+    "RQ-28",
+    "RQ-32"
+  ]
+}

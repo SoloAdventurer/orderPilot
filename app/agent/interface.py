@@ -19,6 +19,7 @@ class TurnInput(BaseModel):
     message: str
     history: list[dict[str, str]] = Field(default_factory=list)  # prior {"role", "content"} text turns
     faults: dict[str, str] = Field(default_factory=dict)  # from X-Fault-Inject; honoured only if enabled
+    memory: list[str] | None = None  # case-memory lines; None = the runtime loads them for customer_id
 
 
 class TurnResult(BaseModel):
@@ -31,7 +32,9 @@ class TurnResult(BaseModel):
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)  # ToolCallRecord dicts
     risk_flags: list[str] = Field(default_factory=list)
     case_id: str | None = None
-    pending_action: dict[str, Any] | None = None
+    pending_action: dict[str, Any] | None = None  # PendingAction awaiting the customer's decision
+    approval_status: str | None = None  # none | pending | approved | rejected
+    evidence: list[dict[str, Any]] = Field(default_factory=list)  # {"kind", "ref", "text", "sources"?}
     model: str | None = None
     prompt_version: str | None = None
     llm_calls: int = 0

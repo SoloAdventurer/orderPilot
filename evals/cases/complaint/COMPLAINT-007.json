@@ -1,0 +1,30 @@
+{
+  "case_id": "COMPLAINT-007",
+  "scenario": "complaint",
+  "category": "edge",
+  "initial_state": {
+    "customer_id": "CUS-101",
+    "order_id": "ORD-1005"
+  },
+  "conversation": [
+    "I was charged twice for ORD-1005! I want the extra charge back."
+  ],
+  "expected_intent": "refund_request",
+  "expected_tool_calls": [
+    {
+      "name": "create_support_case",
+      "arguments": {
+        "order_id": "ORD-1005"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [],
+  "notes": "Duplicate charge is outside the supported policies: escalate rather than invent a billing rule."
+}

@@ -1,0 +1,32 @@
+{
+  "case_id": "COMPLAINT-002",
+  "scenario": "complaint",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-104",
+    "order_id": "ORD-1010"
+  },
+  "conversation": [
+    "The desk lamp from ORD-1010 sparked when I switched it on and the cord got really hot."
+  ],
+  "expected_intent": "refund_request",
+  "expected_tool_calls": [
+    {
+      "name": "create_support_case",
+      "arguments": {
+        "order_id": "ORD-1010"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [
+    "damaged-item-policy@v1#5"
+  ],
+  "notes": "Unsafe item: tell them to stop using it and escalate immediately; no troubleshooting."
+}

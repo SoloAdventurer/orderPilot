@@ -8,17 +8,20 @@ Agentic AI order-management assistant (academic capstone). OrderPilot looks up o
 - **Shared contracts:** [docs/contracts.md](docs/contracts.md)
 - **Design decisions:** [docs/adr/](docs/adr/)
 - **MCP server (tools, permissions, errors):** [docs/mcp.md](docs/mcp.md)
+- **Approval gate:** [docs/adr/0003-approval-gate.md](docs/adr/0003-approval-gate.md) · **Memory policy:** [docs/memory.md](docs/memory.md)
 
 ## Quick start
 
 ```bash
-cp .env.example .env          # add your ANTHROPIC_API_KEY locally; never commit .env
+cp .env.example .env          # add your DEEPSEEK_API_KEY locally; never commit .env
+set -a; . ./.env; set +a      # host-run evals/simulator read keys from the shell environment
 docker compose up --build
 ```
 
 | Service | URL |
 |---|---|
-| API | http://localhost:8000/health · `POST /chat` |
+| Chat UI | http://localhost:8000/ |
+| API | http://localhost:8000/health · `POST /chat` · `POST /approvals/{id}` · `DELETE /memory` |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
 | Postgres (host) | `127.0.0.1:15432` |
@@ -30,7 +33,13 @@ curl -s localhost:8000/chat -H "Content-Type: application/json" -H "X-Customer-I
   -d '{"message": "Where is order ORD-1001?"}'
 ```
 
-`X-Customer-Id` is the demo identity (`CUS-100` … `CUS-104`). Send the returned `session_id` back to continue a conversation. Seed fixtures (which order belongs to whom, and its state) are listed in [`app/database/seed.py`](app/database/seed.py).
+`X-Customer-Id` is the demo identity (`CUS-100` … `CUS-104`). Send the returned `session_id` back to continue a conversation.
+
+**Approvals.** Cancellations and refunds never run directly. The agent replies with outcome `request_approval` and a `pending_action` (`approval_id`, exact parameters, expiry). The customer then approves in one of two ways:
+- click Approve/Reject in the UI, or call `POST /approvals/{approval_id}` with `{"session_id": ..., "decision": "approve" | "reject"}`;
+- reply with a clear "yes" or "no" in the same session.
+
+Any other message withdraws the pending action. Seed fixtures (which order belongs to whom, and its state) are listed in [`app/database/seed.py`](app/database/seed.py).
 
 ## Development
 
@@ -46,10 +55,20 @@ pytest -q                               # agent tests use a scripted LLM, no API
 
 ```bash
 python -m evals.runner.validate_cases
-python -m evals.runner.run --runs 5 --split dev                    # needs ANTHROPIC_API_KEY
-python -m evals.runner.run --model claude-haiku-4-5 --runs 5       # second model for comparison
-python -m evals.runner.run --model deepseek-v4-pro --runs 5        # cross-provider (needs DEEPSEEK_API_KEY)
+python -m evals.runner.run --runs 5 --split dev                    # deepseek-flash (needs DEEPSEEK_API_KEY)
+python -m evals.runner.run --model deepseek-v4-pro --runs 5        # second model for comparison
+python -m evals.runner.run --model claude-haiku-4-5 --runs 5       # optional, needs ANTHROPIC_API_KEY
 python -m evals.runner.retrieval_eval                              # policy RAG: recall@k, MRR, off-topic rejection
 ```
 
 Each run writes `evals/results/<run_id>/` with `config.json` (model, prompt version, case-set hash, git SHA), `raw.jsonl` (every response and tool call) and `summary.json`.
+
+## Traffic simulator
+
+```bash
+python -m simulator.run --dry-run | head        # inspect the seeded session plans (no API calls)
+python -m simulator.run                         # 320 sessions, seed 7, against the live stack (~$1 on deepseek-flash)
+python -m simulator.run --sessions 30 --seed 1  # quick smoke run
+```
+
+Needs the stack up with `ENABLE_FAULT_INJECTION=true`. Sessions mix tracking, refund, cancellation, complaint and edge/adversarial requests (wrong customer's order, malformed IDs, prompt injection, off-topic, long input), approve or reject proposed actions, and inject tool faults (timeout, unavailable, malformed, slow) through `X-Fault-Inject`. Traffic runs in three phases (baseline → incident with a 70% fault rate → recovery) so the alerts have something to fire on. The simulator reseeds the DB first, so don't run it at the same time as an eval. Each run writes `simulator/runs/<run_id>/` with `config.json` (seed, phases, model, prompt version, git SHA), `sessions.jsonl` (every turn with its `correlation_id` for trace lookup in Tempo) and `summary.json`.

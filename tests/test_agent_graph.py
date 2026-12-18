@@ -84,7 +84,7 @@ def test_finish_with_other_tools_runs_tools_first(db):
     assert result.response == "done" and len(result.tool_calls) == 1
 
 
-def test_plain_text_reply_without_finish_is_low_confidence():
+def test_plain_text_reply_without_finish_is_low_confidence(db):
     llm = ScriptedLLM([[{"type": "text", "text": "Which order do you mean?"}]])
     result = run_turn(TURN, llm=llm)
     assert result.response == "Which order do you mean?" and result.confidence == 0.3 and result.intent is None
@@ -103,11 +103,14 @@ def test_missing_credentials_escalate_instead_of_crashing(db, monkeypatch):
 def test_approval_gated_tool_is_never_callable_by_the_model(db):
     llm = ScriptedLLM([
         [tool_use("t1", "request_cancellation", order_id="ORD-1042", approval_id="APR-0000abcd")],
+        # proposal without an eligibility check this turn is refused in code, then the model answers
         [finish(intent="cancel_order", outcome="request_approval", response="Shall I cancel ORD-1042?")],
+        [finish(intent="cancel_order", outcome="answer", response="Let me check that order first.")],
     ])
     result = run_turn(TURN, llm=llm)
-    assert result.tool_calls == []
+    assert result.tool_calls == [] and result.pending_action is None and result.outcome.value == "answer"
     assert "APPROVAL_REQUIRED" in llm.calls[1][-1]["content"][0]["content"]
+    assert "PROPOSAL_REJECTED" in llm.calls[2][-1]["content"][0]["content"]
 
 
 def test_missing_arguments_are_not_sent_to_the_tool(db):

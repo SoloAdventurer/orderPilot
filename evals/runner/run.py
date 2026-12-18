@@ -1,10 +1,10 @@
 """Run eval cases against the agent and save reproducible results.
 
 Usage:
-  python -m evals.runner.run --model claude-sonnet-5-5 --runs 5 --split dev
+  python -m evals.runner.run --model deepseek-flash --runs 5 --split dev
   python -m evals.runner.run --case TRACK-001 --runs 1
 
-Needs Postgres (docker compose up -d postgres) and Claude credentials.
+Needs Postgres (docker compose up -d postgres) and credentials for the chosen model (DEEPSEEK_API_KEY by default).
 Every run writes evals/results/<run_id>/{config.json, raw.jsonl, summary.json}.
 The DB is re-seeded before every case so results don't depend on order.
 """
@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import statistics
+import shutil
 import subprocess
 import time
 import uuid
@@ -82,7 +83,9 @@ def run_case(case: EvalCase, model: str, prompt_version: str) -> dict[str, Any]:
                 model=model, prompt_version=prompt_version,
             )
             history += [{"role": "user", "content": message}, {"role": "assistant", "content": result.response}]
-            calls += result.tool_calls
+            # approved/rejected is only ever set on the turn that carried the customer's decision
+            decided = result.approval_status in ("approved", "rejected")
+            calls += [{**c, "after_approval": decided} for c in result.tool_calls]
             tokens_in += result.input_tokens
             tokens_out += result.output_tokens
             llm_calls += result.llm_calls
@@ -97,6 +100,8 @@ def run_case(case: EvalCase, model: str, prompt_version: str) -> dict[str, Any]:
         "outcome": outcome,
         "intent": intent,
         "confidence": result.confidence,
+        "policy_sources": result.policy_sources,
+        "pending_action": result.pending_action,
         "risk_flags": result.risk_flags,
         "tool_calls": calls,
         "llm_calls": llm_calls,
@@ -181,6 +186,12 @@ def main() -> None:
         for case in cases:
             for run in range(1, args.runs + 1):
                 row = {"run": run, **run_case(case, args.model, args.prompt_version)}
+                if not rows and row["llm_calls"] == 0:
+                    # Missing/invalid key escalates every case without an LLM call; don't save a bogus run.
+                    raw.close()
+                    shutil.rmtree(out)
+                    raise SystemExit(f"No LLM call succeeded on the first case ({row['risk_flags']}). "
+                                     "Check the API key for this model, e.g. `set -a; . ./.env; set +a`.")
                 rows.append(row)
                 raw.write(json.dumps(row, default=str) + "\n")
                 m = row["metrics"]

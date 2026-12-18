@@ -7,6 +7,7 @@ always returns a ToolResult plus a ToolCallRecord for state, evals and audit.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -18,18 +19,20 @@ from pydantic import BaseModel, ValidationError
 
 from app.agent.state import ToolCallRecord
 from app.config import get_settings
+from app.database.audit import write_audit_event
 from app.observability import conventions as conv
 from app.observability.telemetry import record_tool, tracer
-from app.tools import cases, eligibility, orders, policy
+from app.tools import actions, cases, eligibility, orders, policy
 from app.tools.errors import ToolFailure
 from app.tools.faults import faulty
-from app.tools.schemas import TOOLS, ErrorCode, ToolContext, ToolError, ToolResult
+from app.tools.schemas import ORDER_ID_PATTERN, TOOLS, ErrorCode, ToolContext, ToolError, ToolResult
 
 log = logging.getLogger(__name__)
 
 Handler = Callable[[ToolContext, BaseModel], BaseModel]
 
-# Tools implemented so far. The approval-gated action tools return ACTION_NOT_ALLOWED until Day 3.
+# Action tools verify their approval record inside their own transaction (app/tools/actions.py).
+# They are not exposed over MCP; only the graph's execute_action node calls them.
 HANDLERS: dict[str, Handler] = {
     "get_order": orders.get_order,
     "get_tracking_status": orders.get_tracking_status,
@@ -37,6 +40,8 @@ HANDLERS: dict[str, Handler] = {
     "check_cancellation_eligibility": eligibility.check_cancellation_eligibility,
     "check_refund_eligibility": eligibility.check_refund_eligibility,
     "create_support_case": cases.create_support_case,
+    "request_cancellation": actions.request_cancellation,
+    "issue_simulated_refund": actions.issue_simulated_refund,
 }
 
 _pool = ThreadPoolExecutor(max_workers=16, thread_name_prefix="tool")
@@ -63,7 +68,22 @@ def execute_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> tupl
         result, record = _execute_tool(name, arguments, ctx)
         record_tool(record["name"][:40], record["ok"], record["error_code"], record["attempt"],
                     record["latency_ms"] / 1000)
+    _audit_tool(record, ctx)
     return result, record
+
+
+def _audit_tool(record: ToolCallRecord, ctx: ToolContext) -> None:
+    """Append-only trail of data access and tool use. IDs only, never argument free text."""
+    order_id = record["arguments"].get("order_id") if isinstance(record["arguments"], dict) else None
+    try:
+        write_audit_event(
+            correlation_id=ctx.correlation_id, session_id=ctx.session_id, actor="agent", action="tool_invoked",
+            resource=order_id if isinstance(order_id, str) and re.match(ORDER_ID_PATTERN, order_id) else None,
+            outcome="ok" if record["ok"] else record["error_code"] or "error",
+            details={"tool": record["name"][:40], "attempt": record["attempt"], "latency_ms": record["latency_ms"],
+                     "permission": TOOLS[record["name"]].permission if record["name"] in TOOLS else "unknown"})
+    except Exception:  # an audit outage must not hide the tool result; it is logged instead
+        log.exception("audit write failed for tool %s", record["name"][:40])
 
 
 def _execute_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> tuple[ToolResult, ToolCallRecord]:
@@ -96,10 +116,6 @@ def _execute_tool(name: str, arguments: dict[str, Any], ctx: ToolContext) -> tup
         inp = spec.input_model.model_validate(arguments)
     except ValidationError as exc:
         return fail(ErrorCode.INVALID_ARGUMENT, _validation_message(exc))
-    if spec.requires_approval:
-        # Day 3: approval records are checked here before execution.
-        return fail(ErrorCode.APPROVAL_REQUIRED, "This action needs explicit customer approval first.")
-
     fault = ctx.faults.get(name) if get_settings().enable_fault_injection else None
     if fault:
         handler = faulty(name, fault, handler)
@@ -141,7 +157,7 @@ def _inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
 
 def tool_definitions(names: list[str] | None = None) -> list[dict[str, Any]]:
     """Provider-neutral tool definitions (name, description, JSON input schema) for the agent and MCP."""
-    selected = names or [n for n in TOOLS if n in HANDLERS]
+    selected = names or [n for n in TOOLS if n in HANDLERS and not TOOLS[n].requires_approval]
     return [
         {
             "name": n,

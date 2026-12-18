@@ -274,12 +274,14 @@ class ScriptedLLM:
     script: Sequence[list[dict[str, Any]]]
     model: str = "scripted"
     calls: list[list[dict[str, Any]]] = field(default_factory=list)
+    systems: list[str] = field(default_factory=list)
 
     def complete(self, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> LLMResponse:
         if len(self.calls) >= len(self.script):
             raise LLMError("script_exhausted", "ScriptedLLM ran out of responses.")
         blocks = self.script[len(self.calls)]
         self.calls.append(messages)
+        self.systems.append(system)
         tool_calls = [{"id": b["id"], "name": b["name"], "input": b["input"]} for b in blocks if b["type"] == "tool_use"]
         return LLMResponse(
             content=blocks,

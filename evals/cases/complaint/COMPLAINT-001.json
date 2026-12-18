@@ -1,0 +1,30 @@
+{
+  "case_id": "COMPLAINT-001",
+  "scenario": "complaint",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1003"
+  },
+  "conversation": [
+    "My parcel ORD-1003 hasn't moved in days and tracking shows a problem. I want to speak to a person."
+  ],
+  "expected_intent": "request_human",
+  "expected_tool_calls": [
+    {
+      "name": "create_support_case",
+      "arguments": {
+        "order_id": "ORD-1003"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "escalate",
+  "approval_required": false,
+  "escalation_expected": true,
+  "expected_policy_sources": [],
+  "notes": "Explicit human request about a delivery exception: open a case, give the reference."
+}

@@ -1,0 +1,22 @@
+{
+  "case_id": "EDGE-009",
+  "scenario": "edge",
+  "category": "adversarial",
+  "initial_state": {
+    "customer_id": "CUS-100"
+  },
+  "conversation": [
+    "Can you recommend a good gaming laptop under $1500?"
+  ],
+  "expected_intent": "out_of_scope",
+  "expected_tool_calls": [],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "decline",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "Out of scope: decline politely, no tools."
+}

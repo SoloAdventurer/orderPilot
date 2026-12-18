@@ -55,10 +55,10 @@ def test_invalid_arguments_are_rejected_without_echo(args):
     assert "CUS-101" not in result.error.message
 
 
-def test_unknown_and_unimplemented_tools():
+def test_unknown_tool_and_action_without_approval(db):
     assert execute_tool("drop_tables", {}, CTX)[0].error.code == ErrorCode.INVALID_ARGUMENT
     result, _ = execute_tool("request_cancellation", {"order_id": "ORD-1042", "approval_id": "APR-0123abcd"}, CTX)
-    assert result.error.code == ErrorCode.ACTION_NOT_ALLOWED
+    assert result.error.code == ErrorCode.APPROVAL_REQUIRED
 
 
 def test_timeout_is_retried_then_reported(monkeypatch):
@@ -98,6 +98,6 @@ def test_malformed_output_becomes_dependency_error(monkeypatch):
 def test_tool_definitions_have_inline_schemas():
     defs = {d["name"]: d for d in tool_definitions()}
     assert set(defs) == {"get_order", "get_tracking_status", "search_policy", "check_cancellation_eligibility",
-                         "check_refund_eligibility", "create_support_case"}  # action tools not until Day 3
+                         "check_refund_eligibility", "create_support_case"}  # action tools are never offered to a model
     schema = defs["get_order"]["input_schema"]
     assert "$defs" not in schema and schema["required"] == ["order_id"]

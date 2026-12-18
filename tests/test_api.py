@@ -38,7 +38,7 @@ def test_chat_end_to_end_and_audit(client):
             "SELECT action FROM audit_events WHERE correlation_id = %s ORDER BY event_id", (body["correlation_id"],))]
         history = conn.execute("SELECT history FROM sessions WHERE session_id = %s",
                                (body["session_id"],)).fetchone()["history"]
-    assert actions == ["request_received", "response_sent"]
+    assert actions[0] == "request_received" and actions[-1] == "response_sent"
     assert history[-1] == {"role": "assistant", "content": "ORD-1001 is in transit."}
 
 
@@ -67,3 +67,52 @@ def test_agent_crash_returns_graceful_escalation(client, monkeypatch):
     r = client.post("/chat", json={"message": "hi"}, headers={"X-Customer-Id": "CUS-100"})
     assert r.status_code == 200 and r.json()["outcome"] == "escalate"
     assert "bug" not in r.text
+
+
+CANCEL_SCRIPT = [
+    [tool_use("t1", "get_order", order_id="ORD-1042")],
+    [tool_use("t2", "check_cancellation_eligibility", order_id="ORD-1042")],
+    [finish(intent="cancel_order", outcome="request_approval", order_id="ORD-1042", response="Cancel ORD-1042?",
+            proposed_action={"action": "request_cancellation", "order_id": "ORD-1042"})],
+]
+
+
+@pytest.fixture
+def approval_client(fresh_db, monkeypatch):
+    monkeypatch.setattr(chat_module, "run_turn",
+                        lambda turn: runtime.run_turn(turn, llm=ScriptedLLM(list(CANCEL_SCRIPT))))
+    with TestClient(app) as c:
+        yield c
+
+
+def test_approve_button_executes_the_displayed_action(approval_client):
+    h = {"X-Customer-Id": "CUS-100"}
+    body = approval_client.post("/chat", json={"message": "cancel ORD-1042"}, headers=h).json()
+    pending = body["pending_action"]
+    assert body["outcome"] == "request_approval" and pending["tool"] == "request_cancellation"
+    assert body["confidence_label"] in {"high", "medium", "low"} and body["evidence"]
+
+    url = f"/approvals/{pending['approval_id']}"
+    other = approval_client.post(url, json={"session_id": body["session_id"], "decision": "approve"},
+                                 headers={"X-Customer-Id": "CUS-101"})
+    assert other.status_code == 404  # wrong customer (session belongs to CUS-100)
+
+    r = approval_client.post(url, json={"session_id": body["session_id"], "decision": "approve"}, headers=h)
+    assert r.status_code == 200, r.text
+    assert r.json()["outcome"] == "execute_action" and r.json()["approval_status"] == "approved"
+    again = approval_client.post(url, json={"session_id": body["session_id"], "decision": "approve"}, headers=h)
+    assert again.status_code == 409
+    with connection() as conn:
+        status = conn.execute("SELECT status FROM orders WHERE order_id = 'ORD-1042'").fetchone()["status"]
+    assert status == "CANCELLED"
+
+
+def test_malformed_approval_id_rejected(approval_client):
+    r = approval_client.post("/approvals/DROP-TABLE", json={"session_id": "SES-000000000000", "decision": "approve"},
+                             headers={"X-Customer-Id": "CUS-100"})
+    assert r.status_code == 422
+
+
+def test_ui_is_served(approval_client):
+    r = approval_client.get("/")
+    assert r.status_code == 200 and "OrderPilot" in r.text

@@ -60,7 +60,7 @@ FIXTURES = [
 ]
 
 GENERATED_STATUSES = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "DELIVERED", "CANCELLED"]
-TABLES = ["audit_events", "approvals", "support_cases", "sessions", "shipments", "order_items", "orders", "customers"]
+TABLES = ["audit_events", "case_memory", "approvals", "support_cases", "sessions", "shipments", "order_items", "orders", "customers"]
 
 
 def _generated_orders(rng: random.Random):
@@ -82,7 +82,10 @@ def seed(conn: psycopg.Connection, reset: bool = False) -> int:
     prices = {sku: (name, price) for sku, name, price in CATALOG}
     with conn.transaction():
         if reset:
-            conn.execute("TRUNCATE " + ", ".join(TABLES) + " RESTART IDENTITY CASCADE")
+            # DELETE (children first) instead of TRUNCATE: on these tiny tables it is ~100x faster,
+            # which matters because the eval runner re-seeds before every case.
+            for table in TABLES:
+                conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names, no input
         for cid, name, email in CUSTOMERS:
             conn.execute(
                 "INSERT INTO customers VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",

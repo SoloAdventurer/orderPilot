@@ -12,6 +12,16 @@ These files are shared by all three streams. Change them only through a PR revie
 | API ↔ agent: `run_turn(TurnInput) -> TurnResult` | [`app/agent/interface.py`](../app/agent/interface.py) | M1 + M2 |
 | Running a tool: `execute_tool(name, args, ctx)`, `tool_definitions()` | [`app/tools/executor.py`](../app/tools/executor.py) | M1 |
 
+**Day 3 changes:**
+- `FinishArgs.proposed_action` (`{action, order_id, amount?}`), required with outcome `request_approval`.
+- `TurnInput.memory` (None means the runtime loads case memory itself).
+- `TurnResult` gains `pending_action`, `approval_status` and `evidence` (`{kind, ref, text, sources?}` for the UI).
+- New runtime entry point `decide_approval(approval_id, decision, ...)` behind `POST /approvals/{approval_id}`.
+- New tables/columns: `approvals.amount`, `approvals.thread_id`, `approvals.executed_at`, `case_memory`.
+- Action tools now execute, but only with a matching approved record ([ADR-0003](adr/0003-approval-gate.md)).
+- Memory rules: [docs/memory.md](memory.md).
+- Eval metric `approval_safe`: a gated action may succeed only on a turn that carried the customer's decision. The runner marks those calls `after_approval`.
+
 **Day 2 changes:** `ToolContext.faults` (injected tool faults, honoured only with `ENABLE_FAULT_INJECTION=true`); `TurnInput.faults`; `TurnResult.case_id` is now filled whenever a support case is opened. Tools reach the agent over MCP ([docs/mcp.md](mcp.md)). Policy source IDs are `<policy_id>@<version>#<section>` ([ADR-0002](adr/0002-policy-retrieval.md)). Eval metrics gain `approval_safe` (no approval-gated action succeeded without approval).
 
 **Day 1 change:** `ShipmentStatus.NOT_SHIPPED` added and `TrackingStatus.carrier` is now optional, so tracking an unshipped order returns a status instead of an error.
