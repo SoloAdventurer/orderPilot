@@ -60,7 +60,8 @@ FIXTURES = [
 ]
 
 GENERATED_STATUSES = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "DELIVERED", "CANCELLED"]
-TABLES = ["audit_events", "case_memory", "approvals", "support_cases", "sessions", "shipments", "order_items", "orders", "customers"]
+# `audit_events` is intentionally excluded: it is append-only and protected by DB triggers.
+TABLES = ["case_memory", "approvals", "support_cases", "sessions", "shipments", "order_items", "orders", "customers"]
 
 
 def _generated_orders(rng: random.Random):
@@ -121,14 +122,18 @@ def seed(conn: psycopg.Connection, reset: bool = False) -> int:
 
 
 def main() -> None:
-    from app.database.db import connection, init_schema
+    from app.database.db import admin_connection, close_admin_pool, ensure_runtime_role, init_schema
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--reset", action="store_true", help="wipe business tables before seeding")
     args = parser.parse_args()
-    init_schema()
-    with connection() as conn:
-        print(f"seeded {seed(conn, reset=args.reset)} orders")
+    try:
+        init_schema()
+        ensure_runtime_role()
+        with admin_connection() as conn:
+            print(f"seeded {seed(conn, reset=args.reset)} orders")
+    finally:
+        close_admin_pool()
 
 
 if __name__ == "__main__":

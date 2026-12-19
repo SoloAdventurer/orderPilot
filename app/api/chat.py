@@ -12,7 +12,8 @@ from app.agent.graph import NO_CASE_REPLY
 from app.agent.interface import TurnInput, TurnResult
 from app.agent.runtime import decide_approval, run_turn
 from app.agent.state import Outcome
-from app.api.sessions import append_history, authenticated_customer, load_or_create_session
+from app.api.sessions import append_history, load_or_create_session
+from app.api.rate_limit_dependency import rate_limited_customer
 from app.config import get_settings
 from app.database.approvals import ApprovalError
 from app.database.audit import write_audit_event
@@ -107,7 +108,7 @@ def _finish_request(session_id: str, history: list[dict[str, str]], user_text: s
 @router.post("/chat", response_model=ChatResponse)
 def chat(
     req: ChatRequest,
-    customer_id: str = Depends(authenticated_customer),
+    customer_id: str = Depends(rate_limited_customer),
     x_fault_inject: str | None = Header(default=None),
 ) -> ChatResponse:
     correlation_id = uuid.uuid4().hex
@@ -136,7 +137,7 @@ def chat(
 def decide(
     req: DecisionRequest,
     approval_id: str = Path(pattern=APPROVAL_ID_PATTERN),
-    customer_id: str = Depends(authenticated_customer),
+    customer_id: str = Depends(rate_limited_customer),
 ) -> ChatResponse:
     """Approve/Reject buttons. The approval must belong to this customer and session, still be
     pending and unexpired; only then does the paused agent resume and run the action."""
@@ -161,7 +162,7 @@ def decide(
 
 
 @router.delete("/memory")
-def forget_me(customer_id: str = Depends(authenticated_customer)) -> dict[str, int]:
+def forget_me(customer_id: str = Depends(rate_limited_customer)) -> dict[str, int]:
     """Delete all case memory for the authenticated customer (memory policy: deletion on request)."""
     deleted = case_memory.forget(customer_id)
     write_audit_event(correlation_id=uuid.uuid4().hex, actor="customer", action="memory_deleted",

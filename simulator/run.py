@@ -323,11 +323,12 @@ def main() -> None:
     if not health.get("fault_injection"):
         print("warning: ENABLE_FAULT_INJECTION is off in the app; injected faults will be ignored")
     if not args.no_reseed:
-        from app.database.db import connection, init_schema
+        from app.database.db import admin_connection, ensure_runtime_role, init_schema
         from app.database.seed import seed
 
         init_schema()
-        with connection() as conn:
+        ensure_runtime_role()
+        with admin_connection() as conn:
             seed(conn, reset=True)
 
     run_id = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_sim_seed{args.seed}_{health.get('model')}"

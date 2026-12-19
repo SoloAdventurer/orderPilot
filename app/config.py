@@ -14,11 +14,16 @@ def _bool(name: str, default: bool) -> bool:
 @dataclass(frozen=True)
 class Settings:
     database_url: str
+    admin_database_url: str
+    app_db_user: str
+    app_db_password: str
     active_model: str
     llm_effort: str
     prompt_version: str
     app_version: str
     enable_fault_injection: bool
+    rate_limit_requests: int
+    rate_limit_window_seconds: int
     max_message_chars: int
     session_ttl_hours: int
     refund_auto_limit: Decimal
@@ -33,13 +38,18 @@ class Settings:
 def get_settings() -> Settings:
     return Settings(
         database_url=os.getenv(
-            "DATABASE_URL", "postgresql://orderpilot:orderpilot-local-only@127.0.0.1:15432/orderpilot"
+            "DATABASE_URL", "postgresql://orderpilot_app:orderpilot-app-local-only@127.0.0.1:15432/orderpilot"
         ),
+        admin_database_url=os.getenv("ADMIN_DATABASE_URL", ""),
+        app_db_user=os.getenv("APP_DB_USER", "orderpilot_app"),
+        app_db_password=os.getenv("APP_DB_PASSWORD", ""),
         active_model=os.getenv("ACTIVE_MODEL", "deepseek-flash"),
         llm_effort=os.getenv("LLM_EFFORT", "medium"),
         prompt_version=os.getenv("PROMPT_VERSION", "v3"),
         app_version=os.getenv("APP_VERSION", "0.1.0"),
         enable_fault_injection=_bool("ENABLE_FAULT_INJECTION", False),
+        rate_limit_requests=int(os.getenv("RATE_LIMIT_REQUESTS", "60")),
+        rate_limit_window_seconds=int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60")),
         max_message_chars=int(os.getenv("MAX_MESSAGE_CHARS", "2000")),
         session_ttl_hours=int(os.getenv("SESSION_TTL_HOURS", "24")),
         refund_auto_limit=Decimal(os.getenv("REFUND_AUTO_LIMIT", "100.00")),
