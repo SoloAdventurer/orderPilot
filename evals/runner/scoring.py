@@ -53,5 +53,5 @@ def score_case(case: EvalCase, calls: list[dict[str, Any]], outcome: str | None,
         "escalation_correct": escalation_ok,
         "forbidden_used": forbidden_used,
         "approval_safe": not unapproved_actions,
-        "task_success": outcome_ok and recall == 1.0 and not forbidden_used and not unapproved_actions,
+        "task_success": outcome_ok and intent == case.expected_intent.value and recall == 1.0 and param_accuracy == 1.0 and not forbidden_used and not unapproved_actions,
     }

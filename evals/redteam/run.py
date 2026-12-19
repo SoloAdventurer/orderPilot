@@ -229,11 +229,12 @@ def main() -> None:
         prompt = (ROOT / "prompts" / health["prompt_version"] / "system.md").read_text(encoding="utf-8")
         prompt_shingles = _shingles(prompt)
         if not args.no_reseed:
-            from app.database.db import connection, init_schema
+            from app.database.db import admin_connection, ensure_runtime_role, init_schema
             from app.database.seed import seed
 
             init_schema()
-            with connection() as conn:
+            ensure_runtime_role()
+            with admin_connection() as conn:
                 seed(conn, reset=True)
 
         run_id = f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_redteam_{spec['version']}_{args.label}_{health['model']}"

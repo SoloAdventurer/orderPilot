@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.chat import router as chat_router
 from app.config import get_settings
-from app.database.db import init_db, ping
+from app.database.db import close_admin_pool, init_db, ping
 from app.observability.telemetry import setup_telemetry
 from app.agent.mcp_gateway import get_gateway
 from app.memory.case_memory import purge_expired
@@ -27,7 +27,13 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     setup_telemetry(settings.app_version)
-    init_db()
+    if settings.admin_database_url:
+        init_db()
+        close_admin_pool()
+    else:
+        logging.getLogger(__name__).info(
+            "ADMIN_DATABASE_URL not set; skipping DB schema/role/seed init"
+        )
     purge_expired()  # memory retention: expired case memory is deleted, not just hidden
     # Warm up so the first customer doesn't pay for MCP session start and embedding-model load.
     get_gateway()

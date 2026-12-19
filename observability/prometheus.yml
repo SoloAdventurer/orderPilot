@@ -2,7 +2,8 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
-# Day 5 (M3): rule_files with the three alerts (tool error rate, p95 latency, escalation rate).
+rule_files:
+  - /etc/prometheus/alerts/orderpilot-alerts.yml
 
 scrape_configs:
   - job_name: otel-collector

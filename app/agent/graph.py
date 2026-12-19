@@ -356,9 +356,21 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
         evidence = list(state.get("evidence", []))
         facts = dict(state.get("facts", {}))
         case_id = state.get("case_id")
+        intent = state.get("intent")
+        order_id = state.get("order_id")
         blocks = list(state.get("tool_feedback") or [])
         for call in state["pending_tool_calls"]:
-            result, record = gateway.call(call["name"], call["input"], ctx)
+            tool_name = call["name"]
+            inferred_intent = {
+                "get_tracking_status": Intent.TRACK_ORDER,
+                "check_cancellation_eligibility": Intent.CANCEL_ORDER,
+                "request_cancellation": Intent.CANCEL_ORDER,
+                "check_refund_eligibility": Intent.REFUND_REQUEST,
+                "issue_simulated_refund": Intent.REFUND_REQUEST,
+            }.get(tool_name)
+            if inferred_intent is not None:
+                intent = inferred_intent
+            result, record = gateway.call(tool_name, call["input"], ctx)
             records.append(record)
             if result.ok:
                 evidence += summarize_evidence(call["name"], call["input"], result.data)
@@ -382,6 +394,8 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
             "case_id": case_id,
             "evidence": evidence,
             "facts": facts,
+            "intent": intent,
+            "order_id": order_id,
         }
 
     def _check_proposal(state: AgentState, finish: FinishArgs) -> tuple[dict[str, Any] | None, str | None]:
@@ -464,16 +478,25 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
                                                  "agent_decision")})
         if state.get("case_id"):
             return {}
-        order_id = finish.order_id if finish else None
-        if order_id is not None and not re.match(ORDER_ID_PATTERN, order_id):
+        order_id = finish.order_id if finish and finish.order_id else state.get("order_id")
+        if order_id is None:
+            confirmed_orders = {
+                data.get("order_id")
+                for key, data in state.get("facts", {}).items()
+                if key.startswith("get_order:") and data.get("order_id")
+            }
+            if len(confirmed_orders) == 1:
+                order_id = next(iter(confirmed_orders))
+        if order_id is not None and not re.fullmatch(ORDER_ID_PATTERN, order_id):
             order_id = None
+        intent = finish.intent if finish else state.get("intent")
         errors = sorted({f"{r['name']}:{r['error_code']}" for r in state["tool_results"] if not r["ok"]})
         reason = (finish.escalation_reason if finish and finish.escalation_reason
                   else "Automatic escalation: " + (", ".join(flags) or "agent requested human review"))
         # Escalation package: structured facts only (no customer message text).
         sources = sorted(_grounded_sources(state))
         tools_called = [f"{r['name']}:{'ok' if r['ok'] else r['error_code']}" for r in state["tool_results"]]
-        evidence = (f"intent={finish.intent.value if finish else 'unknown'}; order={order_id or 'none'}; "
+        evidence = (f"intent={intent.value if intent else 'unknown'}; order={order_id or 'none'}; "
                     f"risk_flags={flags or 'none'}; tools={tools_called or 'none'}; tool_errors={errors or 'none'}; "
                     f"policy_sources={sources or 'none'}; actions_taken=none; "
                     f"correlation_id={state['correlation_id']}")
@@ -496,8 +519,9 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
             if case_id:
                 reply += f" Your case reference is {case_id}."
             return {"outcome": Outcome.ESCALATE, "final_response": reply,
-                    "intent": finish.intent if finish else None, "confidence": 0.2,
-                    "order_id": finish.order_id if finish else None, "retrieved_policy_sources": []}
+                    "intent": finish.intent if finish else state.get("intent"), "confidence": 0.2,
+                    "order_id": finish.order_id if finish and finish.order_id else state.get("order_id"),
+                    "retrieved_policy_sources": []}
         if finish is None:
             # Model replied in plain text without calling finish: keep the reply, mark low confidence.
             return {"outcome": Outcome.ANSWER if state.get("final_response") else Outcome.ESCALATE,

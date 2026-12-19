@@ -3,5 +3,5 @@ useDefault = true
 
 [allowlist]
 description = "Local-only demo defaults that are not secrets"
-regexes = ['''orderpilot-local-only''']
+regexes = ['''orderpilot-local-only''', '''orderpilot-app-local-only''']
 paths = ['''\.env\.example$''']

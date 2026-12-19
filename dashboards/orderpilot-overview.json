@@ -1,0 +1,89 @@
+{
+  "uid": "orderpilot-overview",
+  "title": "OrderPilot — Operations Overview",
+  "tags": ["orderpilot", "operations", "observability"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Request Rate",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "sum(rate(orderpilot_requests_total[5m]))", "legendFormat": "Requests/sec", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "title": "Request Outcomes",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "sum by (outcome) (rate(orderpilot_requests_total[5m]))", "legendFormat": "{{outcome}}", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "title": "Request p95 Latency",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(orderpilot_request_duration_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "title": "Tool Calls by Outcome",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "targets": [{"expr": "sum by (outcome) (rate(orderpilot_tool_calls_total[5m]))", "legendFormat": "{{outcome}}", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "title": "LLM Token Throughput",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [{"expr": "sum by (direction) (rate(orderpilot_llm_tokens_total[5m]))", "legendFormat": "{{direction}}", "refId": "A"}]
+    },
+    {
+      "id": 6,
+      "title": "LLM p95 Latency",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le) (rate(orderpilot_llm_duration_seconds_bucket[5m])))", "legendFormat": "p95", "refId": "A"}]
+    },
+    {
+      "id": 7,
+      "title": "Escalation Rate",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 24},
+      "targets": [{"expr": "sum(rate(orderpilot_escalations_total[5m]))", "legendFormat": "Escalations/sec", "refId": "A"}]
+    },
+    {
+      "id": 8,
+      "title": "Security Guard Blocks",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 24},
+      "targets": [{"expr": "sum(rate(orderpilot_guard_blocks_total[5m]))", "legendFormat": "Blocks/sec", "refId": "A"}]
+    },
+    {
+      "id": 9,
+      "title": "Approval Events",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 24},
+      "targets": [{"expr": "sum by (decision) (rate(orderpilot_approvals_total[5m]))", "legendFormat": "{{decision}}", "refId": "A"}]
+    }
+  ]
+}

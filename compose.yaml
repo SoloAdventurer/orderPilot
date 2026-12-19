@@ -21,13 +21,30 @@ services:
       timeout: 3s
       retries: 10
 
+  db-init:
+    build: .
+    command: [ "python", "-m", "app.database.db" ]
+    restart: "no"
+    environment:
+      ADMIN_DATABASE_URL: postgresql://${POSTGRES_USER:-orderpilot}:${POSTGRES_PASSWORD:-orderpilot-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+      APP_DB_USER: ${APP_DB_USER:-orderpilot_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-orderpilot-app-local-only}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   app:
     build: .
     env_file:
       - path: .env
         required: false
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-orderpilot}:${POSTGRES_PASSWORD:-orderpilot-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+      DATABASE_URL: postgresql://${APP_DB_USER:-orderpilot_app}:${APP_DB_PASSWORD:-orderpilot-app-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+      # Explicitly clear admin/bootstrap vars so env_file (.env) cannot leak them into runtime.
+      ADMIN_DATABASE_URL: ""
+      POSTGRES_USER: ""
+      POSTGRES_PASSWORD: ""
+      APP_DB_PASSWORD: ""
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       GUARDS_ENABLED: ${GUARDS_ENABLED:-true} # GUARDS_ENABLED=false docker compose up -d app  (red-team baseline)
     ports:
@@ -35,6 +52,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
       otel-collector:
         condition: service_started
     healthcheck:
@@ -73,6 +92,7 @@ services:
       - --web.enable-lifecycle
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts:/etc/prometheus/alerts:ro
     ports:
       - "127.0.0.1:9090:9090"
 

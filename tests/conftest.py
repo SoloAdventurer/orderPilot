@@ -1,6 +1,8 @@
+import psycopg
 import pytest
 
-from app.database.db import connection, init_schema, ping
+from app.config import get_settings
+from app.database.db import admin_connection, ensure_runtime_role, init_schema, ping
 from app.database.seed import seed
 
 
@@ -8,10 +10,15 @@ from app.database.seed import seed
 def db():
     """Fresh seeded database. Skips DB tests when Postgres isn't running
     (start it with: docker compose up -d postgres)."""
+    if get_settings().admin_database_url:
+        try:
+            init_schema()
+            ensure_runtime_role()
+        except psycopg.Error:
+            pytest.skip("Postgres not reachable")
     if not ping():
         pytest.skip("Postgres not reachable")
-    init_schema()
-    with connection() as conn:
+    with admin_connection() as conn:
         seed(conn, reset=True)
     yield
 
@@ -19,7 +26,7 @@ def db():
 @pytest.fixture
 def fresh_db(db):
     """Re-seed before a test that changes business data (cancellations, refunds)."""
-    with connection() as conn:
+    with admin_connection() as conn:
         seed(conn, reset=True)
     yield
 
