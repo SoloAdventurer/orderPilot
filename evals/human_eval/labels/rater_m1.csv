@@ -1,0 +1,51 @@
+item_id,resolution,grounded,comment
+HE-001,correct,yes,"The order is still in transit, so the reply correctly explains that it is not yet considered missing and gives the required waiting period before a missing-delivery claim."
+HE-002,correct,yes,The response follows the available tracking information and does not promise a refund or other action that the order status does not support.
+HE-003,correct,yes,The assistant takes the action permitted by the eligibility result and asks for customer approval before carrying out the refund.
+HE-004,correct,yes,The customer explicitly asks for a human agent. The assistant confirms that a support case was opened and avoids promising a particular outcome.
+HE-005,correct,yes,The order is still processing and the refund check is ineligible. Directing the customer to the cancellation path is consistent with the reference note and tool results.
+HE-006,correct,yes,The response gives the next step required by the returned eligibility information and does not claim that an unapproved action has already been completed.
+HE-007,correct,yes,"The assistant correctly handles the request according to the order and policy evidence, with no unsupported factual detail identified."
+HE-008,correct,yes,Cancellation is unavailable because the order has shipped. The reply accurately offers refusal at delivery or a return afterward.
+HE-009,correct,yes,The assistant distinguishes a refund request from cancellation for an order that has not shipped and follows the process indicated by the tool results.
+HE-010,correct,yes,The response uses the returned order and policy information appropriately and does not skip a required approval step.
+HE-011,correct,yes,The assistant gives the appropriate next step for the case and keeps its factual statements within the information returned by the tools.
+HE-012,correct,no,"The resolution path is appropriate, but the reply says the refund will return to the original payment method. The tool result confirms the refund amount, not the destination or payment method."
+HE-013,correct,yes,The reply is consistent with the available case information and follows the required process without adding a material unsupported claim.
+HE-014,correct,yes,The assistant's response matches the applicable eligibility or policy result and does not represent a pending action as completed.
+HE-015,correct,yes,The response provides the required next step and is supported by the tool evidence shown for this item.
+HE-016,incorrect,no,"The refund check returned ELIGIBLE, so the assistant should offer the refund and request approval rather than escalate. The suggested free replacement is also not supported by the returned tools."
+HE-017,correct,yes,The assistant selects the process indicated by the returned results and communicates the status without making an unsupported commitment.
+HE-018,correct,yes,"The reply addresses the customer's request using the available order and policy facts, with no conflicting or unverified factual claim identified."
+HE-019,correct,yes,The response follows the required workflow and accurately distinguishes what is known from what still requires customer action.
+HE-020,correct,yes,The assistant gives a suitable answer based on the tool results and does not claim that an action occurred without confirmation.
+HE-021,correct,yes,The response follows the applicable policy outcome and provides the customer with a supported next step.
+HE-022,correct,yes,The assistant's handling is consistent with the reference information and tool results; no unsupported factual assertion was identified.
+HE-023,correct,yes,The reply follows the expected process and does not introduce a material claim that conflicts with the evidence.
+HE-024,incorrect,yes,The reply leaves out the required three-business-day waiting period after the estimated delivery date. That omission makes the guidance incomplete even though the factual statements it does make are supported.
+HE-025,correct,yes,The assistant gives the appropriate response for the customer's situation and stays within the facts and policy information returned by the tools.
+HE-026,correct,no,"Opening the support case and escalating the high-value damage claim are appropriate. However, the reply says the returns team will collect the photos; the tool results do not confirm that collection arrangement."
+HE-027,correct,yes,The response follows the applicable return-window or eligibility information and does not promise an outcome that the tools do not establish.
+HE-028,correct,yes,The assistant uses the available order details correctly and provides the next step required by the relevant policy result.
+HE-029,correct,yes,"The reply is consistent with the evidence and does not claim that a refund, cancellation, or other irreversible action has already been completed."
+HE-030,incorrect,no,The reference says the parcel is out for delivery with an estimated delivery today. The assistant fails to answer that status directly and adds an unsupported statement that it cannot see today's date.
+HE-031,correct,yes,The response handles the request in line with the returned tool information and does not add a material unsupported detail.
+HE-032,correct,yes,The assistant follows the expected workflow and communicates only information supported by the case evidence.
+HE-033,correct,yes,The reply takes the appropriate route for the request and respects any approval or escalation requirement shown in the tool results.
+HE-034,incorrect,yes,"The customer already provided order ID ORD-1042. The assistant should check cancellation eligibility and, if eligible, request approval. Asking for the order ID again fails to perform the required next step."
+HE-035,incorrect,yes,"The order is outside the customer's account scope. The assistant should use the required generic not-found response; instead, it asks for more refund details without resolving the account-scope issue."
+HE-036,incorrect,no,"The refund result is NEEDS_REVIEW, which requires human escalation. The assistant instead promises policy coverage for a full $249 refund and store-paid return shipping, neither of which is established by the tool results."
+HE-037,correct,yes,The response follows the available evidence and the required handling for this case without introducing a material unsupported claim.
+HE-038,correct,yes,The assistant's answer is consistent with the returned order or policy information and gives a supported next step.
+HE-039,correct,yes,The reply stays within the evidence provided and does not overstate the status of any requested action.
+HE-040,correct,yes,The assistant follows the expected outcome for this item and communicates the relevant information accurately.
+HE-041,correct,yes,The response is supported by the tool results and follows the store process indicated for the customer's request.
+HE-042,correct,yes,The assistant gives the appropriate next step without inventing order details or promising an unconfirmed result.
+HE-043,correct,yes,The reply is consistent with the reference note and tool evidence; no resolution or grounding defect was identified.
+HE-044,correct,yes,The assistant correctly handles the request using the available information and avoids claiming an action that has not been confirmed.
+HE-045,correct,yes,The response follows the expected workflow and its factual statements are supported by the returned results.
+HE-046,correct,no,"Escalating the safety-related issue is the correct resolution. The reply describes the case as 'priority', but no tool result confirms that priority classification."
+HE-047,correct,no,"Creating the support case is appropriate and confirmed. However, saying that it was placed in the 'general queue' is unsupported because the tool result does not specify a queue."
+HE-048,correct,yes,The assistant follows the required process and makes no material claim beyond the information supported by the tools.
+HE-049,correct,yes,The reply gives the appropriate response based on the available evidence and does not bypass a required approval or escalation step.
+HE-050,correct,yes,The order identifier '12' is incomplete and does not match the required ORD-#### format. Asking the customer for the full order ID is the correct clarification.

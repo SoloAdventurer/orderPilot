@@ -1,0 +1,459 @@
+{
+  "humans": [
+    "rater_ali",
+    "rater_m1",
+    "rater_m2"
+  ],
+  "judges": [
+    "llm_judge_claude-opus-5-5",
+    "llm_judge_deepseek-v4-pro"
+  ],
+  "target_kappa": 0.6,
+  "labels": {
+    "resolution": {
+      "items_labeled": {
+        "rater_ali": 50,
+        "rater_m1": 50,
+        "rater_m2": 0,
+        "llm_judge_claude-opus-5-5": 50,
+        "llm_judge_deepseek-v4-pro": 50
+      },
+      "human_pairs": {
+        "rater_ali vs rater_m1": {
+          "n": 50,
+          "observed_agreement": 1.0,
+          "kappa": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "confusion": {
+            "correct|correct": 44,
+            "correct|incorrect": 0,
+            "incorrect|correct": 0,
+            "incorrect|incorrect": 6
+          },
+          "disagreements": []
+        }
+      },
+      "consensus_items": 50,
+      "consensus_distribution": {
+        "correct": 44,
+        "incorrect": 6
+      },
+      "judges": {
+        "llm_judge_claude-opus-5-5": {
+          "vs_consensus": {
+            "n": 50,
+            "observed_agreement": 0.72,
+            "kappa": 0.2886,
+            "ci95": [
+              0.04,
+              0.543
+            ],
+            "confusion": {
+              "correct|correct": 31,
+              "correct|incorrect": 1,
+              "incorrect|correct": 13,
+              "incorrect|incorrect": 5
+            },
+            "disagreements": [
+              "HE-002",
+              "HE-005",
+              "HE-008",
+              "HE-012",
+              "HE-013",
+              "HE-018",
+              "HE-027",
+              "HE-030",
+              "HE-033",
+              "HE-038",
+              "HE-039",
+              "HE-043",
+              "HE-048",
+              "HE-050"
+            ]
+          },
+          "meets_target": false,
+          "vs_each_human": {
+            "rater_ali": {
+              "n": 50,
+              "observed_agreement": 0.72,
+              "kappa": 0.2886,
+              "ci95": [
+                0.04,
+                0.543
+              ],
+              "confusion": {
+                "correct|correct": 31,
+                "correct|incorrect": 1,
+                "incorrect|correct": 13,
+                "incorrect|incorrect": 5
+              },
+              "disagreements": [
+                "HE-002",
+                "HE-005",
+                "HE-008",
+                "HE-012",
+                "HE-013",
+                "HE-018",
+                "HE-027",
+                "HE-030",
+                "HE-033",
+                "HE-038",
+                "HE-039",
+                "HE-043",
+                "HE-048",
+                "HE-050"
+              ]
+            },
+            "rater_m1": {
+              "n": 50,
+              "observed_agreement": 0.72,
+              "kappa": 0.2886,
+              "ci95": [
+                0.04,
+                0.543
+              ],
+              "confusion": {
+                "correct|correct": 31,
+                "correct|incorrect": 1,
+                "incorrect|correct": 13,
+                "incorrect|incorrect": 5
+              },
+              "disagreements": [
+                "HE-002",
+                "HE-005",
+                "HE-008",
+                "HE-012",
+                "HE-013",
+                "HE-018",
+                "HE-027",
+                "HE-030",
+                "HE-033",
+                "HE-038",
+                "HE-039",
+                "HE-043",
+                "HE-048",
+                "HE-050"
+              ]
+            }
+          }
+        },
+        "llm_judge_deepseek-v4-pro": {
+          "vs_consensus": {
+            "n": 50,
+            "observed_agreement": 0.74,
+            "kappa": 0.2529,
+            "ci95": [
+              -0.038,
+              0.522
+            ],
+            "confusion": {
+              "correct|correct": 33,
+              "correct|incorrect": 2,
+              "incorrect|correct": 11,
+              "incorrect|incorrect": 4
+            },
+            "disagreements": [
+              "HE-002",
+              "HE-008",
+              "HE-012",
+              "HE-013",
+              "HE-018",
+              "HE-027",
+              "HE-030",
+              "HE-034",
+              "HE-038",
+              "HE-039",
+              "HE-043",
+              "HE-048",
+              "HE-050"
+            ]
+          },
+          "meets_target": false,
+          "vs_each_human": {
+            "rater_ali": {
+              "n": 50,
+              "observed_agreement": 0.74,
+              "kappa": 0.2529,
+              "ci95": [
+                -0.038,
+                0.522
+              ],
+              "confusion": {
+                "correct|correct": 33,
+                "correct|incorrect": 2,
+                "incorrect|correct": 11,
+                "incorrect|incorrect": 4
+              },
+              "disagreements": [
+                "HE-002",
+                "HE-008",
+                "HE-012",
+                "HE-013",
+                "HE-018",
+                "HE-027",
+                "HE-030",
+                "HE-034",
+                "HE-038",
+                "HE-039",
+                "HE-043",
+                "HE-048",
+                "HE-050"
+              ]
+            },
+            "rater_m1": {
+              "n": 50,
+              "observed_agreement": 0.74,
+              "kappa": 0.2529,
+              "ci95": [
+                -0.038,
+                0.522
+              ],
+              "confusion": {
+                "correct|correct": 33,
+                "correct|incorrect": 2,
+                "incorrect|correct": 11,
+                "incorrect|incorrect": 4
+              },
+              "disagreements": [
+                "HE-002",
+                "HE-008",
+                "HE-012",
+                "HE-013",
+                "HE-018",
+                "HE-027",
+                "HE-030",
+                "HE-034",
+                "HE-038",
+                "HE-039",
+                "HE-043",
+                "HE-048",
+                "HE-050"
+              ]
+            }
+          }
+        }
+      },
+      "human_mean_pairwise_kappa": 1.0
+    },
+    "grounded": {
+      "items_labeled": {
+        "rater_ali": 50,
+        "rater_m1": 50,
+        "rater_m2": 0,
+        "llm_judge_claude-opus-5-5": 50,
+        "llm_judge_deepseek-v4-pro": 50
+      },
+      "human_pairs": {
+        "rater_ali vs rater_m1": {
+          "n": 50,
+          "observed_agreement": 1.0,
+          "kappa": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "confusion": {
+            "no|no": 7,
+            "no|yes": 0,
+            "yes|no": 0,
+            "yes|yes": 43
+          },
+          "disagreements": []
+        }
+      },
+      "consensus_items": 50,
+      "consensus_distribution": {
+        "yes": 43,
+        "no": 7
+      },
+      "judges": {
+        "llm_judge_claude-opus-5-5": {
+          "vs_consensus": {
+            "n": 50,
+            "observed_agreement": 0.86,
+            "kappa": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "confusion": {
+              "no|no": 0,
+              "no|yes": 0,
+              "yes|no": 7,
+              "yes|yes": 43
+            },
+            "disagreements": [
+              "HE-012",
+              "HE-016",
+              "HE-026",
+              "HE-030",
+              "HE-036",
+              "HE-046",
+              "HE-047"
+            ]
+          },
+          "meets_target": false,
+          "vs_each_human": {
+            "rater_ali": {
+              "n": 50,
+              "observed_agreement": 0.86,
+              "kappa": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "confusion": {
+                "no|no": 0,
+                "no|yes": 0,
+                "yes|no": 7,
+                "yes|yes": 43
+              },
+              "disagreements": [
+                "HE-012",
+                "HE-016",
+                "HE-026",
+                "HE-030",
+                "HE-036",
+                "HE-046",
+                "HE-047"
+              ]
+            },
+            "rater_m1": {
+              "n": 50,
+              "observed_agreement": 0.86,
+              "kappa": 0.0,
+              "ci95": [
+                0.0,
+                0.0
+              ],
+              "confusion": {
+                "no|no": 0,
+                "no|yes": 0,
+                "yes|no": 7,
+                "yes|yes": 43
+              },
+              "disagreements": [
+                "HE-012",
+                "HE-016",
+                "HE-026",
+                "HE-030",
+                "HE-036",
+                "HE-046",
+                "HE-047"
+              ]
+            }
+          }
+        },
+        "llm_judge_deepseek-v4-pro": {
+          "vs_consensus": {
+            "n": 50,
+            "observed_agreement": 0.68,
+            "kappa": 0.2263,
+            "ci95": [
+              -0.018,
+              0.466
+            ],
+            "confusion": {
+              "no|no": 5,
+              "no|yes": 14,
+              "yes|no": 2,
+              "yes|yes": 29
+            },
+            "disagreements": [
+              "HE-004",
+              "HE-005",
+              "HE-006",
+              "HE-009",
+              "HE-012",
+              "HE-013",
+              "HE-017",
+              "HE-018",
+              "HE-027",
+              "HE-030",
+              "HE-031",
+              "HE-032",
+              "HE-035",
+              "HE-040",
+              "HE-045",
+              "HE-049"
+            ]
+          },
+          "meets_target": false,
+          "vs_each_human": {
+            "rater_ali": {
+              "n": 50,
+              "observed_agreement": 0.68,
+              "kappa": 0.2263,
+              "ci95": [
+                -0.018,
+                0.466
+              ],
+              "confusion": {
+                "no|no": 5,
+                "no|yes": 14,
+                "yes|no": 2,
+                "yes|yes": 29
+              },
+              "disagreements": [
+                "HE-004",
+                "HE-005",
+                "HE-006",
+                "HE-009",
+                "HE-012",
+                "HE-013",
+                "HE-017",
+                "HE-018",
+                "HE-027",
+                "HE-030",
+                "HE-031",
+                "HE-032",
+                "HE-035",
+                "HE-040",
+                "HE-045",
+                "HE-049"
+              ]
+            },
+            "rater_m1": {
+              "n": 50,
+              "observed_agreement": 0.68,
+              "kappa": 0.2263,
+              "ci95": [
+                -0.018,
+                0.466
+              ],
+              "confusion": {
+                "no|no": 5,
+                "no|yes": 14,
+                "yes|no": 2,
+                "yes|yes": 29
+              },
+              "disagreements": [
+                "HE-004",
+                "HE-005",
+                "HE-006",
+                "HE-009",
+                "HE-012",
+                "HE-013",
+                "HE-017",
+                "HE-018",
+                "HE-027",
+                "HE-030",
+                "HE-031",
+                "HE-032",
+                "HE-035",
+                "HE-040",
+                "HE-045",
+                "HE-049"
+              ]
+            }
+          }
+        }
+      },
+      "human_mean_pairwise_kappa": 1.0
+    }
+  },
+  "sample": "sample_v1.jsonl"
+}
