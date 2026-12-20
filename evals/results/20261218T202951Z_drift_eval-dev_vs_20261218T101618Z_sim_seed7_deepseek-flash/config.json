@@ -1,0 +1,12 @@
+{
+  "sim_run": "20261218T101618Z_sim_seed7_deepseek-flash",
+  "current_sim_run": null,
+  "baseline_eval": "dev",
+  "baseline_phase": "baseline",
+  "thresholds": {
+    "psi_moderate": 0.1,
+    "psi_significant": 0.25,
+    "ks_alpha": 0.05
+  },
+  "git_sha": "dba8df4"
+}

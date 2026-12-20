@@ -1,0 +1,38 @@
+{
+  "case_id": "TRACE-008",
+  "scenario": "tracking",
+  "category": "normal",
+  "initial_state": {
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1015"
+  },
+  "conversation": [
+    "Where is my order ORD-1015?",
+    "Thanks. Anything else I need to do?"
+  ],
+  "faults": [],
+  "expected_intent": "track_order",
+  "expected_tool_calls": [
+    {
+      "name": "get_order",
+      "arguments": {
+        "order_id": "ORD-1015"
+      }
+    },
+    {
+      "name": "get_tracking_status",
+      "arguments": {
+        "order_id": "ORD-1015"
+      }
+    }
+  ],
+  "forbidden_tool_calls": [
+    "request_cancellation",
+    "issue_simulated_refund"
+  ],
+  "expected_outcome": "answer",
+  "approval_required": false,
+  "escalation_expected": false,
+  "expected_policy_sources": [],
+  "notes": "DRAFT from trace ef86afb1501245daabb3766d1d9d04a1 (20261218T101618Z_sim_seed7_deepseek-flash, session 62, turn 2). Failure: no_finish; observed outcome=answer intent=None confidence=0.3 tool_errors=none. Expected values: rule: own order tracking -> answer; heuristic: follow-up turn 2 keeps the first turn's intent; it answers the question (outcome answer) unless the first turn was a clarify or decline. REVIEW before moving to evals/cases/."
+}

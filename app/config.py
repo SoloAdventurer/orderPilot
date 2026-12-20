@@ -27,6 +27,7 @@ class Settings:
     retrieval_mode: str
     guards_enabled: bool
     business_now: datetime
+    agent_architecture: str
 
 
 @lru_cache
@@ -50,4 +51,6 @@ def get_settings() -> Settings:
         # Simulated "today" for policy windows, pinned to the seed date so eligibility results
         # (and eval expectations) don't drift as real time passes.
         business_now=datetime.fromisoformat(os.getenv("BUSINESS_NOW", "2026-12-15T12:00:00+00:00")),
+        # "single" (production) or "two_role" (Support Agent + Policy Reviewer experiment, docs/evaluation/multi_agent.md)
+        agent_architecture=os.getenv("AGENT_ARCHITECTURE", "single"),
     )

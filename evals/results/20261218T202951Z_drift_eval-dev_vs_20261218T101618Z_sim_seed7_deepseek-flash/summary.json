@@ -1,0 +1,158 @@
+{
+  "eval dev (expected intents) \u2192 simulator, all phases": {
+    "scenario_psi": {
+      "psi": 0.3868,
+      "level": "significant",
+      "n_baseline": 49,
+      "n_current": 402,
+      "bins": {
+        "cancellation": {
+          "baseline": 0.2449,
+          "current": 0.1418,
+          "contribution": 0.0563
+        },
+        "complaint": {
+          "baseline": 0.1837,
+          "current": 0.097,
+          "contribution": 0.0553
+        },
+        "edge": {
+          "baseline": 0.1837,
+          "current": 0.102,
+          "contribution": 0.0481
+        },
+        "refund": {
+          "baseline": 0.2245,
+          "current": 0.2512,
+          "contribution": 0.003
+        },
+        "tracking": {
+          "baseline": 0.1633,
+          "current": 0.408,
+          "contribution": 0.2241
+        }
+      }
+    },
+    "intent_psi": {
+      "psi": 1.4038,
+      "level": "significant",
+      "n_baseline": 49,
+      "n_current": 402,
+      "bins": {
+        "cancel_order": {
+          "baseline": 0.2857,
+          "current": 0.1194,
+          "contribution": 0.1451
+        },
+        "missing_delivery": {
+          "baseline": 0.0408,
+          "current": 0.0647,
+          "contribution": 0.011
+        },
+        "none": {
+          "baseline": 0.0,
+          "current": 0.1493,
+          "contribution": 1.0901
+        },
+        "out_of_scope": {
+          "baseline": 0.0408,
+          "current": 0.0149,
+          "contribution": 0.026
+        },
+        "policy_question": {
+          "baseline": 0.0204,
+          "current": 0.0174,
+          "contribution": 0.0005
+        },
+        "refund_request": {
+          "baseline": 0.2653,
+          "current": 0.2488,
+          "contribution": 0.0011
+        },
+        "request_human": {
+          "baseline": 0.102,
+          "current": 0.0299,
+          "contribution": 0.0887
+        },
+        "track_order": {
+          "baseline": 0.2449,
+          "current": 0.3557,
+          "contribution": 0.0414
+        }
+      }
+    },
+    "length_ks": {
+      "statistic": 0.2076,
+      "p_value": 0.039626,
+      "drift": true,
+      "n_baseline": 49,
+      "n_current": 402,
+      "median_baseline": 41,
+      "median_current": 45
+    },
+    "length_psi": {
+      "psi": 0.9616,
+      "level": "significant",
+      "n_baseline": 49,
+      "n_current": 402,
+      "bins": {
+        "<16": {
+          "baseline": 0.0816,
+          "current": 0.0149,
+          "contribution": 0.1133
+        },
+        "16-23": {
+          "baseline": 0.102,
+          "current": 0.0149,
+          "contribution": 0.1675
+        },
+        "23-26": {
+          "baseline": 0.0816,
+          "current": 0.0672,
+          "contribution": 0.0028
+        },
+        "26-29": {
+          "baseline": 0.1224,
+          "current": 0.1269,
+          "contribution": 0.0002
+        },
+        "29-41": {
+          "baseline": 0.102,
+          "current": 0.2313,
+          "contribution": 0.1058
+        },
+        "41-51": {
+          "baseline": 0.0816,
+          "current": 0.3184,
+          "contribution": 0.3223
+        },
+        "51-63": {
+          "baseline": 0.1224,
+          "current": 0.1119,
+          "contribution": 0.0009
+        },
+        "63-75": {
+          "baseline": 0.102,
+          "current": 0.0597,
+          "contribution": 0.0227
+        },
+        "75-100": {
+          "baseline": 0.102,
+          "current": 0.0398,
+          "contribution": 0.0586
+        },
+        ">=100": {
+          "baseline": 0.102,
+          "current": 0.0149,
+          "contribution": 0.1675
+        }
+      }
+    },
+    "drift_detected": [
+      "scenario_psi",
+      "intent_psi",
+      "length_ks",
+      "length_psi"
+    ]
+  }
+}

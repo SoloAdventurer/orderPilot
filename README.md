@@ -66,6 +66,18 @@ python -m evals.redteam.run --attacks evals/redteam/attacks_v3_holdout.json --la
 
 Each run writes `evals/results/<run_id>/` with `config.json` (model, prompt version, case-set hash, git SHA), `raw.jsonl` (every response and tool call) and `summary.json`.
 
+**Experiments and evidence** (human eval + kappa, RCAs, prompt v4, drift, shadow, single vs two-role, trace-to-eval): [docs/evaluation/](docs/evaluation/README.md).
+
+```bash
+python -m evals.runner.compare evals/results/<A> evals/results/<B>          # paired A/B report with McNemar test
+python -m evals.drift.drift --sim-run simulator/runs/<run_id>              # PSI/KS: baseline phase vs incident/recovery
+python -m evals.trace_export.export --sim-run simulator/runs/<run_id>      # failing traces -> evals/drafts/
+python -m evals.shadow.run --sim-run simulator/runs/<run_id> --prompt-version v4   # candidate on copied traffic, no side effects
+python -m evals.runner.run --architecture two_role --runs 5 --split all   # Support Agent + Policy Reviewer
+python -m evals.judge.sample && python -m evals.judge.judge && python -m evals.judge.kappa
+bash evals/experiments.sh                                                  # all API-key experiments in order
+```
+
 ## Traffic simulator
 
 ```bash

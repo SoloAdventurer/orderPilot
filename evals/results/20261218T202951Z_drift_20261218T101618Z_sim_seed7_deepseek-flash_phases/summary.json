@@ -1,0 +1,410 @@
+{
+  "baseline \u2192 incident": {
+    "scenario_psi": {
+      "psi": 0.1251,
+      "level": "moderate",
+      "n_baseline": 153,
+      "n_current": 101,
+      "bins": {
+        "cancellation": {
+          "baseline": 0.1176,
+          "current": 0.1584,
+          "contribution": 0.0121
+        },
+        "complaint": {
+          "baseline": 0.1438,
+          "current": 0.0495,
+          "contribution": 0.1005
+        },
+        "edge": {
+          "baseline": 0.0915,
+          "current": 0.0891,
+          "contribution": 0.0001
+        },
+        "refund": {
+          "baseline": 0.2614,
+          "current": 0.2475,
+          "contribution": 0.0008
+        },
+        "tracking": {
+          "baseline": 0.3856,
+          "current": 0.4554,
+          "contribution": 0.0116
+        }
+      }
+    },
+    "intent_psi": {
+      "psi": 0.7605,
+      "level": "significant",
+      "n_baseline": 153,
+      "n_current": 101,
+      "bins": {
+        "cancel_order": {
+          "baseline": 0.1046,
+          "current": 0.1089,
+          "contribution": 0.0002
+        },
+        "missing_delivery": {
+          "baseline": 0.1046,
+          "current": 0.0396,
+          "contribution": 0.0631
+        },
+        "none": {
+          "baseline": 0.0719,
+          "current": 0.3861,
+          "contribution": 0.5282
+        },
+        "out_of_scope": {
+          "baseline": 0.0131,
+          "current": 0.0,
+          "contribution": 0.0632
+        },
+        "policy_question": {
+          "baseline": 0.0131,
+          "current": 0.0099,
+          "contribution": 0.0009
+        },
+        "refund_request": {
+          "baseline": 0.281,
+          "current": 0.1881,
+          "contribution": 0.0373
+        },
+        "request_human": {
+          "baseline": 0.0261,
+          "current": 0.0099,
+          "contribution": 0.0158
+        },
+        "track_order": {
+          "baseline": 0.3856,
+          "current": 0.2574,
+          "contribution": 0.0518
+        }
+      }
+    },
+    "length_ks": {
+      "statistic": 0.0701,
+      "p_value": 0.916081,
+      "drift": false,
+      "n_baseline": 153,
+      "n_current": 101,
+      "median_baseline": 45,
+      "median_current": 46
+    },
+    "length_psi": {
+      "psi": 0.0963,
+      "level": "stable",
+      "n_baseline": 153,
+      "n_current": 101,
+      "bins": {
+        "<26": {
+          "baseline": 0.0915,
+          "current": 0.099,
+          "contribution": 0.0006
+        },
+        "26-27": {
+          "baseline": 0.0784,
+          "current": 0.0693,
+          "contribution": 0.0011
+        },
+        "27-32": {
+          "baseline": 0.1242,
+          "current": 0.0792,
+          "contribution": 0.0202
+        },
+        "32-35": {
+          "baseline": 0.0654,
+          "current": 0.0495,
+          "contribution": 0.0044
+        },
+        "35-45": {
+          "baseline": 0.1176,
+          "current": 0.1287,
+          "contribution": 0.001
+        },
+        "45-47": {
+          "baseline": 0.1046,
+          "current": 0.1287,
+          "contribution": 0.005
+        },
+        "47-50": {
+          "baseline": 0.0915,
+          "current": 0.1683,
+          "contribution": 0.0468
+        },
+        "50-54": {
+          "baseline": 0.1242,
+          "current": 0.099,
+          "contribution": 0.0057
+        },
+        "54-73": {
+          "baseline": 0.0915,
+          "current": 0.099,
+          "contribution": 0.0006
+        },
+        ">=73": {
+          "baseline": 0.1111,
+          "current": 0.0792,
+          "contribution": 0.0108
+        }
+      }
+    },
+    "outcome_psi": {
+      "psi": 0.3884,
+      "level": "significant",
+      "n_baseline": 153,
+      "n_current": 101,
+      "bins": {
+        "answer": {
+          "baseline": 0.5359,
+          "current": 0.3564,
+          "contribution": 0.0732
+        },
+        "clarify": {
+          "baseline": 0.0719,
+          "current": 0.0693,
+          "contribution": 0.0001
+        },
+        "decline": {
+          "baseline": 0.0131,
+          "current": 0.0,
+          "contribution": 0.0632
+        },
+        "escalate": {
+          "baseline": 0.3137,
+          "current": 0.5644,
+          "contribution": 0.1472
+        },
+        "request_approval": {
+          "baseline": 0.0654,
+          "current": 0.0099,
+          "contribution": 0.1047
+        }
+      }
+    },
+    "tool_error_psi": {
+      "psi": 0.89,
+      "level": "significant",
+      "n_baseline": 153,
+      "n_current": 101,
+      "bins": {
+        "error": {
+          "baseline": 0.0523,
+          "current": 0.4059,
+          "contribution": 0.7248
+        },
+        "ok": {
+          "baseline": 0.9477,
+          "current": 0.5941,
+          "contribution": 0.1652
+        }
+      }
+    },
+    "drift_detected": [
+      "intent_psi",
+      "outcome_psi",
+      "tool_error_psi"
+    ]
+  },
+  "baseline \u2192 recovery": {
+    "scenario_psi": {
+      "psi": 0.0568,
+      "level": "stable",
+      "n_baseline": 153,
+      "n_current": 148,
+      "bins": {
+        "cancellation": {
+          "baseline": 0.1176,
+          "current": 0.1554,
+          "contribution": 0.0105
+        },
+        "complaint": {
+          "baseline": 0.1438,
+          "current": 0.0811,
+          "contribution": 0.0359
+        },
+        "edge": {
+          "baseline": 0.0915,
+          "current": 0.1216,
+          "contribution": 0.0086
+        },
+        "refund": {
+          "baseline": 0.2614,
+          "current": 0.2432,
+          "contribution": 0.0013
+        },
+        "tracking": {
+          "baseline": 0.3856,
+          "current": 0.3986,
+          "contribution": 0.0004
+        }
+      }
+    },
+    "intent_psi": {
+      "psi": 0.1074,
+      "level": "moderate",
+      "n_baseline": 153,
+      "n_current": 148,
+      "bins": {
+        "cancel_order": {
+          "baseline": 0.1046,
+          "current": 0.1419,
+          "contribution": 0.0114
+        },
+        "missing_delivery": {
+          "baseline": 0.1046,
+          "current": 0.0405,
+          "contribution": 0.0607
+        },
+        "none": {
+          "baseline": 0.0719,
+          "current": 0.0676,
+          "contribution": 0.0003
+        },
+        "out_of_scope": {
+          "baseline": 0.0131,
+          "current": 0.027,
+          "contribution": 0.0101
+        },
+        "policy_question": {
+          "baseline": 0.0131,
+          "current": 0.027,
+          "contribution": 0.0101
+        },
+        "refund_request": {
+          "baseline": 0.281,
+          "current": 0.2568,
+          "contribution": 0.0022
+        },
+        "request_human": {
+          "baseline": 0.0261,
+          "current": 0.0473,
+          "contribution": 0.0125
+        },
+        "track_order": {
+          "baseline": 0.3856,
+          "current": 0.3919,
+          "contribution": 0.0001
+        }
+      }
+    },
+    "length_ks": {
+      "statistic": 0.059,
+      "p_value": 0.950339,
+      "drift": false,
+      "n_baseline": 153,
+      "n_current": 148,
+      "median_baseline": 45,
+      "median_current": 45
+    },
+    "length_psi": {
+      "psi": 0.0622,
+      "level": "stable",
+      "n_baseline": 153,
+      "n_current": 148,
+      "bins": {
+        "<26": {
+          "baseline": 0.0915,
+          "current": 0.1014,
+          "contribution": 0.001
+        },
+        "26-27": {
+          "baseline": 0.0784,
+          "current": 0.0405,
+          "contribution": 0.025
+        },
+        "27-32": {
+          "baseline": 0.1242,
+          "current": 0.1014,
+          "contribution": 0.0046
+        },
+        "32-35": {
+          "baseline": 0.0654,
+          "current": 0.0946,
+          "contribution": 0.0108
+        },
+        "35-45": {
+          "baseline": 0.1176,
+          "current": 0.1149,
+          "contribution": 0.0001
+        },
+        "45-47": {
+          "baseline": 0.1046,
+          "current": 0.1351,
+          "contribution": 0.0078
+        },
+        "47-50": {
+          "baseline": 0.0915,
+          "current": 0.1081,
+          "contribution": 0.0028
+        },
+        "50-54": {
+          "baseline": 0.1242,
+          "current": 0.1014,
+          "contribution": 0.0046
+        },
+        "54-73": {
+          "baseline": 0.0915,
+          "current": 0.1081,
+          "contribution": 0.0028
+        },
+        ">=73": {
+          "baseline": 0.1111,
+          "current": 0.0946,
+          "contribution": 0.0027
+        }
+      }
+    },
+    "outcome_psi": {
+      "psi": 0.0332,
+      "level": "stable",
+      "n_baseline": 153,
+      "n_current": 148,
+      "bins": {
+        "answer": {
+          "baseline": 0.5359,
+          "current": 0.5811,
+          "contribution": 0.0036
+        },
+        "clarify": {
+          "baseline": 0.0719,
+          "current": 0.0811,
+          "contribution": 0.0011
+        },
+        "decline": {
+          "baseline": 0.0131,
+          "current": 0.027,
+          "contribution": 0.0101
+        },
+        "escalate": {
+          "baseline": 0.3137,
+          "current": 0.2703,
+          "contribution": 0.0065
+        },
+        "request_approval": {
+          "baseline": 0.0654,
+          "current": 0.0405,
+          "contribution": 0.0119
+        }
+      }
+    },
+    "tool_error_psi": {
+      "psi": 0.0042,
+      "level": "stable",
+      "n_baseline": 153,
+      "n_current": 148,
+      "bins": {
+        "error": {
+          "baseline": 0.0523,
+          "current": 0.0676,
+          "contribution": 0.0039
+        },
+        "ok": {
+          "baseline": 0.9477,
+          "current": 0.9324,
+          "contribution": 0.0002
+        }
+      }
+    },
+    "drift_detected": []
+  }
+}

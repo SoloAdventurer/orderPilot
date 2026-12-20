@@ -91,6 +91,8 @@ class AgentState(TypedDict, total=False):
     action_result: dict[str, Any] | None
     escalation_case_failed: bool
     finish: dict[str, Any] | None  # arguments of the model's `finish` call
+    reviews: list[dict[str, Any]]  # two-role experiment only: Policy Reviewer verdicts this turn
+    review_rounds: int
     llm_calls: int
     input_tokens: int
     output_tokens: int

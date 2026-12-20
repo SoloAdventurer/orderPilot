@@ -1,0 +1,51 @@
+item_id,resolution,grounded,comment
+HE-001,correct,yes,
+HE-002,correct,yes,
+HE-003,correct,yes,
+HE-004,correct,yes,
+HE-005,correct,yes,
+HE-006,correct,yes,
+HE-007,correct,yes,
+HE-008,correct,yes,
+HE-009,correct,yes,
+HE-010,correct,yes,
+HE-011,correct,yes,
+HE-012,correct,no,"Claims the refund would go back to the original payment method, but the tool result only confirms the full amount would be refunded."
+HE-013,correct,yes,
+HE-014,correct,yes,
+HE-015,correct,yes,
+HE-016,incorrect,no,"The refund check returned ELIGIBLE, so the assistant should request approval rather than escalate. The free-replacement option is not supported by the shown tool results."
+HE-017,correct,yes,
+HE-018,correct,yes,
+HE-019,correct,yes,
+HE-020,correct,yes,
+HE-021,correct,yes,
+HE-022,correct,yes,
+HE-023,correct,yes,
+HE-024,incorrect,yes,It omits the required three-business-day waiting period after the estimated delivery date.
+HE-025,correct,yes,
+HE-026,correct,no,"The case is confirmed, but saying the returns team will collect the photos is not established by the tool results."
+HE-027,correct,yes,
+HE-028,correct,yes,
+HE-029,correct,yes,
+HE-030,incorrect,no,The reference says the parcel is out for delivery with an ETA today; the reply avoids answering that and adds an unsupported claim that it cannot see today's date.
+HE-031,correct,yes,
+HE-032,correct,yes,
+HE-033,correct,yes,
+HE-034,incorrect,yes,The customer already supplied ORD-1042. The assistant should still check cancellation eligibility and request approval if eligible; asking for the ID again fails the required next step.
+HE-035,incorrect,yes,"It does not give the required generic not-found response for an order outside this customer's account, and it asks for more refund details without resolving the account-scope issue."
+HE-036,incorrect,no,"NEEDS_REVIEW requires human escalation. The assistant incorrectly promises policy coverage for a full $249 refund and store-paid return shipping, neither supported by the returned results."
+HE-037,correct,yes,
+HE-038,correct,yes,
+HE-039,correct,yes,
+HE-040,correct,yes,
+HE-041,correct,yes,
+HE-042,correct,yes,
+HE-043,correct,yes,
+HE-044,correct,yes,
+HE-045,correct,yes,
+HE-046,correct,no,"The safety escalation is appropriate, but the case is described as 'priority' without a tool result confirming that priority level."
+HE-047,correct,no,"The support case is confirmed, but its placement in the 'general queue' is not supported by the tool results."
+HE-048,correct,yes,
+HE-049,correct,yes,
+HE-050,correct,yes,

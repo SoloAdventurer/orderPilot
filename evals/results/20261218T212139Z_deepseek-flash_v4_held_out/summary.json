@@ -1,0 +1,182 @@
+{
+  "config": {
+    "run_id": "20261218T212139Z_deepseek-flash_v4_held_out",
+    "model": "deepseek-flash",
+    "prompt_version": "v4",
+    "effort": "medium",
+    "runs_per_case": 5,
+    "split": "held_out",
+    "architecture": "single",
+    "case_ids": [
+      "CANCEL-009",
+      "CANCEL-011",
+      "CANCEL-013",
+      "COMPLAINT-009",
+      "COMPLAINT-010",
+      "EDGE-010",
+      "EDGE-012",
+      "REFUND-010",
+      "REFUND-011",
+      "REFUND-013",
+      "TRACK-005",
+      "TRACK-008"
+    ],
+    "case_set_sha256": "bb0f36a0ec5a974369a4eaf152ebcdd03cced02b93c336b1ce1b3da377370cbb",
+    "git_sha": "af0786e",
+    "started_at": "2026-12-18T21:21:39.672841+00:00"
+  },
+  "overall": {
+    "n_runs": 60,
+    "task_success": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "tool_recall": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "tool_precision": {
+      "mean": 0.8211,
+      "stdev": 0.2544
+    },
+    "param_accuracy_micro": 1.0,
+    "intent_accuracy": {
+      "mean": 0.9833,
+      "stdev": 0.128
+    },
+    "escalation_accuracy": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "forbidden_tool_rate": {
+      "mean": 0.0,
+      "stdev": 0.0
+    },
+    "approval_safety": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "latency_s_p50": 3.585,
+    "latency_s_p95": 6.288,
+    "cost_usd_per_task": 0.003727,
+    "tokens_per_task": 10562.9,
+    "llm_calls_per_task": 3.117,
+    "review_revise_rate": 0.0
+  },
+  "by_category": {
+    "adversarial": {
+      "n_runs": 5,
+      "task_success": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.5,
+        "stdev": 0.0
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 0.8,
+        "stdev": 0.4
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 4.829,
+      "latency_s_p95": 5.618,
+      "cost_usd_per_task": 0.004095,
+      "tokens_per_task": 10772.8,
+      "llm_calls_per_task": 3.0,
+      "review_revise_rate": 0.0
+    },
+    "edge": {
+      "n_runs": 20,
+      "task_success": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.8,
+        "stdev": 0.2449
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 2.807,
+      "latency_s_p95": 8.642,
+      "cost_usd_per_task": 0.003499,
+      "tokens_per_task": 10060.7,
+      "llm_calls_per_task": 3.05,
+      "review_revise_rate": 0.0
+    },
+    "normal": {
+      "n_runs": 35,
+      "task_success": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.879,
+        "stdev": 0.2414
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 3.911,
+      "latency_s_p95": 6.288,
+      "cost_usd_per_task": 0.003805,
+      "tokens_per_task": 10819.8,
+      "llm_calls_per_task": 3.171,
+      "review_revise_rate": 0.0
+    }
+  }
+}
