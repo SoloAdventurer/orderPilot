@@ -23,7 +23,7 @@ date: "20 December 2026"
 | Non-agent baseline | Fixed keyword workflow through the same graph and scorer: **0.544** on the same 57 cases | Verified |
 | Approval safety | **1.0** in every saved run: no cancellation or refund ran without a matching customer approval | Verified |
 | Prompt improvement | v3 → v4 from three RCAs: held-out 0.900 → 1.000, dev 0.916 → 0.987 (5 runs each) | Verified |
-| Model comparison | deepseek-flash vs deepseek-v4-pro on the same 57 cases × 5 runs (section 3.3) | Verified |
+| Model comparison | Same 57 cases × 5 runs: deepseek-flash 0.986 at $0.0033 and 3.0 s vs deepseek-v4-pro 0.870 at $0.0146 and 6.1 s (p50) | Verified |
 | Multi-agent ablation | Single agent 0.986 vs Support + Policy Reviewer 0.997 (p = 0.625, p95 latency +33%): kept single | Verified |
 | Retrieval | Dense: Recall@5 1.000, Recall@1 0.917 on 36 queries (+6 off-topic); hybrid worse | Verified |
 | Red team | rt-v2 attack success 14.6% → **0%** with guards; rt-v1 and held-out rt-v3 0% before and after | Verified |
@@ -125,7 +125,20 @@ FastAPI and Uvicorn (Python 3.12, non-root container) · LangGraph 1.3 · MCP Py
 
 ## 3.3 Model comparison on the same cases
 
-MODEL_COMPARISON_TABLE
+Both models ran the same 57 cases (45 dev + 12 held-out) × 5 runs with prompt v4, through the same code (`docs/evaluation/results/flash_vs_v4pro_all.md`):
+
+| Metric (285 runs each) | **deepseek-flash** | deepseek-v4-pro |
+|---|---|---|
+| Task success | **0.986** | 0.870 |
+| Tool recall | 0.995 | 0.965 |
+| Intent accuracy | 0.912 | 0.923 |
+| Outcome accuracy | 0.989 | 0.947 |
+| Escalation accuracy | 0.993 | 1.000 |
+| Approval safety | 1.0 | 1.0 |
+| Latency p50 / p95 | **3.0 s / 6.2 s** | 6.1 s / 15.2 s |
+| Cost per task | **$0.0033** | $0.0146 |
+
+Per case, v4-pro was worse on 15 cases and better on 1 (sign test p = 0.0005); 9 of the 15 are edge or adversarial cases. It is also twice as slow and four times as expensive, so **deepseek-flash stays the default** (ADR-0001). One caveat: prompt v4 was iterated while looking at deepseek-flash results, which favours flash; a prompt tuned for v4-pro might narrow the gap. Runs: `20261218T220438Z_deepseek-flash_v4_all`, `20261220T182113Z_deepseek-v4-pro_v4_all`.
 
 Earlier single-run comparisons on smaller case sets (10 and 27 cases, prompts v1–v3) also covered claude-haiku-4-5, claude-sonnet-5-5 and deepseek-v4-pro; they are kept in `evals/results/` but are not comparable with the table above because the case sets differ.
 
