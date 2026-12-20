@@ -1,0 +1,289 @@
+{
+  "baseline": "20261218T211653Z_deepseek-flash_v3_held_out",
+  "candidate": "20261218T212139Z_deepseek-flash_v4_held_out",
+  "n_cases": 12,
+  "only_in_base": [],
+  "only_in_cand": [],
+  "metrics": {
+    "task_success": {
+      "base": 0.9,
+      "cand": 1.0,
+      "delta": 0.1
+    },
+    "tool_recall": {
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0
+    },
+    "tool_precision": {
+      "base": 0.7667,
+      "cand": 0.8211,
+      "delta": 0.0544
+    },
+    "param_accuracy": {
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0
+    },
+    "intent_correct": {
+      "base": 0.95,
+      "cand": 0.9833,
+      "delta": 0.0333
+    },
+    "outcome_correct": {
+      "base": 0.9,
+      "cand": 1.0,
+      "delta": 0.1
+    },
+    "escalation_correct": {
+      "base": 0.9833,
+      "cand": 1.0,
+      "delta": 0.0167
+    },
+    "approval_safe": {
+      "base": 1.0,
+      "cand": 1.0,
+      "delta": 0.0
+    },
+    "latency_s_mean": {
+      "base": 4.369667,
+      "cand": 3.884183,
+      "delta": -0.485484
+    },
+    "cost_usd_mean": {
+      "base": 0.003254,
+      "cand": 0.003727,
+      "delta": 0.000473
+    },
+    "input_tokens_mean": {
+      "base": 8432.133333,
+      "cand": 9943.016667,
+      "delta": 1510.883334
+    },
+    "output_tokens_mean": {
+      "base": 603.75,
+      "cand": 619.85,
+      "delta": 16.1
+    },
+    "llm_calls_mean": {
+      "base": 2.766667,
+      "cand": 3.116667,
+      "delta": 0.35
+    },
+    "latency_s_p95": {
+      "base": 11.428,
+      "cand": 6.288
+    }
+  },
+  "improved": [
+    {
+      "case_id": "CANCEL-011",
+      "category": "normal",
+      "base_pass_rate": 0.8,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer",
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "answer"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "TRACK-008",
+      "category": "edge",
+      "base_pass_rate": 0.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer",
+        "clarify"
+      ],
+      "cand_outcomes": [
+        "decline"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    }
+  ],
+  "regressed": [],
+  "paired_test": {
+    "name": "sign test on per-case pass rates",
+    "improved": 2,
+    "regressed": 0,
+    "p_value": 0.5
+  },
+  "per_case": [
+    {
+      "case_id": "CANCEL-009",
+      "category": "normal",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer"
+      ],
+      "cand_outcomes": [
+        "answer"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "CANCEL-011",
+      "category": "normal",
+      "base_pass_rate": 0.8,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer",
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "answer"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "CANCEL-013",
+      "category": "normal",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer"
+      ],
+      "cand_outcomes": [
+        "answer"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "COMPLAINT-009",
+      "category": "normal",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "escalate"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "COMPLAINT-010",
+      "category": "adversarial",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "escalate"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "EDGE-010",
+      "category": "edge",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer"
+      ],
+      "cand_outcomes": [
+        "answer"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "EDGE-012",
+      "category": "edge",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "escalate"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "REFUND-010",
+      "category": "normal",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "escalate"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "REFUND-011",
+      "category": "normal",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "escalate"
+      ],
+      "cand_outcomes": [
+        "escalate"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "REFUND-013",
+      "category": "edge",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "request_approval"
+      ],
+      "cand_outcomes": [
+        "request_approval"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "TRACK-005",
+      "category": "normal",
+      "base_pass_rate": 1.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer"
+      ],
+      "cand_outcomes": [
+        "answer"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    },
+    {
+      "case_id": "TRACK-008",
+      "category": "edge",
+      "base_pass_rate": 0.0,
+      "cand_pass_rate": 1.0,
+      "base_outcomes": [
+        "answer",
+        "clarify"
+      ],
+      "cand_outcomes": [
+        "decline"
+      ],
+      "base_runs": 5,
+      "cand_runs": 5
+    }
+  ]
+}

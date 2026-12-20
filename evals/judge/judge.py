@@ -77,6 +77,7 @@ def main() -> None:
     p.add_argument("--model", default="claude-sonnet-5-5")
     p.add_argument("--sample", default=str(HUMAN_EVAL / "sample_v1.jsonl"))
     p.add_argument("--effort", default="medium")
+    p.add_argument("--tag", default="", help="suffix for the output files, e.g. v2 -> llm_judge_<model>_v2.csv")
     args = p.parse_args()
 
     items = [json.loads(line) for line in Path(args.sample).read_text(encoding="utf-8").splitlines() if line]
@@ -87,15 +88,17 @@ def main() -> None:
         row = judge_item(llm, system, item)
         rows.append(row)
         print(f"{row['item_id']}: resolution={row['resolution'] or '?'} grounded={row['grounded'] or '?'}")
-    labels_dir = HUMAN_EVAL / "labels"
+    # labels go next to the sample they judge, so a fresh sample's labels never mix with the v1 ones
+    labels_dir = Path(args.sample).parent / "labels"
     labels_dir.mkdir(parents=True, exist_ok=True)
-    out = labels_dir / f"llm_judge_{args.model}.csv"
+    name = f"llm_judge_{args.model}" + (f"_{args.tag}" if args.tag else "")
+    out = labels_dir / f"{name}.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["item_id", "resolution", "grounded", "comment"])
         for r in rows:
             w.writerow([r["item_id"], r["resolution"], r["grounded"], r["comment"]])
-    (HUMAN_EVAL / f"llm_judge_{args.model}_raw.jsonl").write_text(
+    (Path(args.sample).parent / f"{name}_raw.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     print(f"saved {out}")
 

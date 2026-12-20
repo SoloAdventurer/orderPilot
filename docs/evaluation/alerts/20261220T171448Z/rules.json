@@ -1,0 +1,122 @@
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "orderpilot-alerts",
+        "file": "/etc/prometheus/alerts/orderpilot-alerts.yml",
+        "rules": [
+          {
+            "state": "firing",
+            "name": "OrderPilotHighToolErrorRate",
+            "query": "(sum(rate(orderpilot_tool_calls_total{outcome=\"error\"}[5m])) / clamp_min(sum(rate(orderpilot_tool_calls_total[5m])), 1e-06)) > 0.1 and sum(increase(orderpilot_tool_calls_total[5m])) >= 5",
+            "duration": 60,
+            "keepFiringFor": 0,
+            "labels": {
+              "service": "orderpilot",
+              "severity": "warning"
+            },
+            "annotations": {
+              "description": "More than 10% of tool calls have failed over the last 5 minutes.",
+              "summary": "OrderPilot tool error rate is high"
+            },
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "OrderPilotHighToolErrorRate",
+                  "service": "orderpilot",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "description": "More than 10% of tool calls have failed over the last 5 minutes.",
+                  "summary": "OrderPilot tool error rate is high"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-20T17:13:45.558735841Z",
+                "value": "1.5319173470575748e-01"
+              }
+            ],
+            "health": "ok",
+            "evaluationTime": 0.000931284,
+            "lastEvaluation": "2026-12-20T17:14:47.51002665Z",
+            "type": "alerting"
+          },
+          {
+            "state": "firing",
+            "name": "OrderPilotHighRequestP95Latency",
+            "query": "histogram_quantile(0.95, sum by (le) (rate(orderpilot_request_duration_seconds_bucket[5m]))) > 5",
+            "duration": 120,
+            "keepFiringFor": 0,
+            "labels": {
+              "service": "orderpilot",
+              "severity": "warning"
+            },
+            "annotations": {
+              "description": "Request p95 latency has exceeded 5 seconds for 2 minutes.",
+              "summary": "OrderPilot request p95 latency is high"
+            },
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "OrderPilotHighRequestP95Latency",
+                  "service": "orderpilot",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "description": "Request p95 latency has exceeded 5 seconds for 2 minutes.",
+                  "summary": "OrderPilot request p95 latency is high"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-20T17:09:00.558735841Z",
+                "value": "1.5999999999999993e+01"
+              }
+            ],
+            "health": "ok",
+            "evaluationTime": 0.000733481,
+            "lastEvaluation": "2026-12-20T17:14:47.510962482Z",
+            "type": "alerting"
+          },
+          {
+            "state": "firing",
+            "name": "OrderPilotHighEscalationRate",
+            "query": "(sum(rate(orderpilot_escalations_total[5m])) / clamp_min(sum(rate(orderpilot_requests_total[5m])), 1e-06)) > 0.2",
+            "duration": 120,
+            "keepFiringFor": 0,
+            "labels": {
+              "service": "orderpilot",
+              "severity": "warning"
+            },
+            "annotations": {
+              "description": "More than 20% of requests are resulting in escalations.",
+              "summary": "OrderPilot escalation rate is high"
+            },
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "OrderPilotHighEscalationRate",
+                  "service": "orderpilot",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "description": "More than 20% of requests are resulting in escalations.",
+                  "summary": "OrderPilot escalation rate is high"
+                },
+                "state": "firing",
+                "activeAt": "2026-12-20T17:09:15.558735841Z",
+                "value": "4.0964520135477434e-01"
+              }
+            ],
+            "health": "ok",
+            "evaluationTime": 0.000463418,
+            "lastEvaluation": "2026-12-20T17:14:47.511699324Z",
+            "type": "alerting"
+          }
+        ],
+        "interval": 15,
+        "limit": 0,
+        "evaluationTime": 0.002152502,
+        "lastEvaluation": "2026-12-20T17:14:47.510012613Z"
+      }
+    ]
+  }
+}

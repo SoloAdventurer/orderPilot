@@ -91,14 +91,17 @@ def _policy_sections() -> dict[str, dict[str, str]]:
     return out
 
 
+CASE_ID_NOT_RECORDED = "generated when the case was opened; not recorded in this replay"
+
+
 def reconstruct_tool_results(row: dict[str, Any], customer_id: str, sections: dict[str, dict[str, str]]) -> list[dict]:
     """Replay the run's read-only calls on a fresh seed. Requires Postgres."""
-    from app.database.db import connection
+    from app.database.db import admin_connection
     from app.database.seed import seed
     from app.tools.executor import execute_tool
     from app.tools.schemas import ToolContext
 
-    with connection() as conn:
+    with admin_connection() as conn:
         seed(conn, reset=True)
     ctx = ToolContext(session_id="SES-humaneval", customer_id=customer_id, correlation_id="human-eval-replay")
     out = []
@@ -113,7 +116,10 @@ def reconstruct_tool_results(row: dict[str, Any], customer_id: str, sections: di
             cited = [s for s in row.get("policy_sources", []) if s in sections]
             item["result"] = {"passages_cited_in_reply": [{"source_id": s, **sections[s]} for s in cited]}
         elif call["name"] == "create_support_case":
-            item["result"] = {"case_opened": True}
+            # Replaying would open a new case with a new random ID. Use the ID the run recorded (evidence, runs
+            # from 2026-12-18 on); older runs did not save it, so say so rather than make the quoted ID look invented.
+            refs = [e["ref"] for e in row.get("evidence", []) if e.get("kind") == "case"]
+            item["result"] = {"case_opened": True, "case_id": refs[0] if refs else CASE_ID_NOT_RECORDED}
         else:
             item["result"] = {"recorded_ok": True}
         out.append(item)
@@ -185,18 +191,24 @@ def main() -> None:
     p.add_argument("--raters", nargs="+", default=["rater_ali", "rater_m1", "rater_m2"])
     p.add_argument("--no-replay", action="store_true", help="skip DB replay of tool results (no Postgres)")
     p.add_argument("--version", default="v1")
+    p.add_argument("--out", default=str(OUT),
+                   help="folder for the sample, packet and rating sheets; use a new one for a fresh sample "
+                        "(e.g. evals/human_eval/v3) so packet.md and the existing labels are left alone")
     args = p.parse_args()
+    out = Path(args.out)
+    if out.resolve() == OUT.resolve() and (OUT / "packet.md").exists() and args.version != "v1":
+        raise SystemExit("evals/human_eval/ already holds the labelled v1 sample; pass --out evals/human_eval/<version>")
 
     picked = stratified_sample(load_rows(args.runs), args.n, args.seed)
     items = build_items(picked, replay=not args.no_replay)
-    OUT.mkdir(parents=True, exist_ok=True)
-    sample_path = OUT / f"sample_{args.version}.jsonl"
+    out.mkdir(parents=True, exist_ok=True)
+    sample_path = out / f"sample_{args.version}.jsonl"
     sample_path.write_text("".join(json.dumps(it, default=str) + "\n" for it in items), encoding="utf-8")
-    write_packet(items, OUT / "packet.md")
-    write_sheets(items, args.raters, OUT / "labels")
+    write_packet(items, out / "packet.md")
+    write_sheets(items, args.raters, out / "labels")
     fails = sum(1 for it in items if not it["key"]["auto_task_success"])
     print(f"{len(items)} items ({fails} automatic failures, {len({it['case_id'] for it in items})} cases) "
-          f"-> {sample_path.relative_to(ROOT.parent)}")
+          f"-> {sample_path}")
 
 
 if __name__ == "__main__":

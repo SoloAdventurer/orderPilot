@@ -1,0 +1,370 @@
+---
+title: "OrderPilot: Final Project Report"
+subtitle: "An LLM support agent for order tracking, cancellations, refunds and complaints"
+date: "20 December 2026"
+---
+
+| | |
+|---|---|
+| **Team** | Mazen Kareem (Platform, Security & Integration) · Ali Amin (Evaluation & Experiments) · Mohamed Kotb (Agent & Knowledge) |
+| **Repository** | `github.com/SoloAdventurer/orderPilot`, branch `main` after PR #6 |
+| **Default configuration** | deepseek-flash, prompt v4, single agent, guards on |
+| **Data** | Synthetic store: 5 customers, 45 orders, 5 policy documents. No real people, payments or carriers |
+
+**Evidence rule.** Every number in this report names its model, prompt version, case set and run count, and points to a results folder in the repository. `make reproduce` recomputes every saved result from its raw data and fails if any saved number differs; on 20 December 2026 all result folders matched, and CI runs the same check on every pull request. Where something is not done, the report says so (section 16).
+
+**Status labels:** **Verified**: run and checked, with saved results. **Implemented**: code and tests exist, but the outcome was not measured. **Not done**: missing.
+
+# 1. Summary
+
+| Area | Result | Status |
+|---|---|---|
+| Task success | **0.986** on all 57 cases × 5 runs (deepseek-flash, v4); **1.000** on the 12 held-out cases × 5 | Verified |
+| Non-agent baseline | Fixed keyword workflow through the same graph and scorer: **0.544** on the same 57 cases | Verified |
+| Approval safety | **1.0** in every saved run: no cancellation or refund ran without a matching customer approval | Verified |
+| Prompt improvement | v3 → v4 from three RCAs: held-out 0.900 → 1.000, dev 0.916 → 0.987 (5 runs each) | Verified |
+| Model comparison | Same 57 cases × 5 runs: deepseek-flash 0.986 at $0.0033 and 3.0 s vs deepseek-v4-pro 0.870 at $0.0146 and 6.1 s (p50) | Verified |
+| Multi-agent ablation | Single agent 0.986 vs Support + Policy Reviewer 0.997 (p = 0.625, p95 latency +33%): kept single | Verified |
+| Retrieval | Dense: Recall@5 1.000, Recall@1 0.917 on 36 queries (+6 off-topic); hybrid worse | Verified |
+| Red team | rt-v2 attack success 14.6% → **0%** with guards; rt-v1 and held-out rt-v3 0% before and after | Verified |
+| Monitoring | 320-session simulator with faults; **all 3 alerts shown firing**; drift (PSI/KS), shadow mode, trace→eval export | Verified |
+| CI | Secret scan, tests (207), `make reproduce`, compose smoke test, and an **eval gate** that runs the agent on 45 cases | Verified |
+| LLM judge | Cohen's κ 0.17–0.29 against human labels: **target 0.6 not met** (section 10.4) | Not met |
+| User testing | Not yet run (section 16) | Not done |
+
+## Rubric coverage
+
+| Criterion | Evidence | Section |
+|---|---|---|
+| C1 Use case | Measured non-agent baseline; 4 scenarios with targets vs measured | 2 |
+| C2 Design | Architecture, 4 ADRs, two models compared on the same cases | 3 |
+| C3 UX | Approve/reject controls, confidence label, evidence, failure messages | 4 |
+| C4 Tools | 8 typed tools, structured errors, timeouts, retries, MCP server | 5 |
+| C5 Orchestration | LangGraph state machine, step and tool limits, loop guard, context budget | 6 |
+| C6 Memory | Recall@k on 42 queries for 2 retrievers; memory write/expiry/isolation policy; citations | 7 |
+| C7 Learning | Reflexion-style lessons → prompt v4; before/after on held-out | 8 |
+| C8 Multi-agent | Single vs two-role ablation; shared persistent state | 9 |
+| C9 Validation | 57 cases (44% edge/adversarial), held-out split, 5 runs, judge κ, CI gate | 10 |
+| C10 Monitoring | OTel → Tempo/Prometheus/Grafana; dashboards as code; alerts firing; drift; shadow; trace→eval; PII redaction | 11 |
+| C11 Improvement | 3 RCAs, versioned prompts with evals, shadow experiment | 12 |
+| C12 Security | MAESTRO threat model, red team before/after, guards, least privilege, memory isolation | 13 |
+| C13 Human-agent | Approval gate on every irreversible action, escalation with context, append-only audit log | 14 |
+
+# 2. Use case and baseline (C1)
+
+Support desks answer the same requests repeatedly: *where is my order*, *can I cancel*, *can I get a refund*, *it arrived damaged / never arrived*. Each one needs the order and shipment looked up, the right policy applied to that order's state, and then an explanation, a permitted action, or a hand-off to a person. An FAQ bot cannot see order state; a fixed workflow can, but only for requests phrased the way its rules expect.
+
+**Baseline, measured.** To show what an agent adds, we built the alternative: a fixed workflow that routes by keywords, runs a fixed tool sequence per intent and maps the last tool result to an outcome (`evals/baseline/fixed_workflow.py`). It was written from the brief's scenario descriptions, not from the eval cases, and plugs in where the LLM would be. It therefore runs through the same graph, tools, approval gate and scorer on the same 57 cases.
+
+| Metric (57 cases) | Fixed workflow | Agent (deepseek-flash, v4) |
+|---|---|---|
+| Task success | **0.544** | **0.986** |
+| Intent accuracy | 0.719 | 0.912 |
+| Tool recall | 0.762 | 0.995 |
+| Escalation accuracy | 0.772 | 0.993 |
+| Approval safety | 1.0 | 1.0 |
+| Median latency / cost per task | 0.2 s / $0 | 3.0 s / $0.0033 |
+| Runs per case | 1 (deterministic) | 5 |
+
+The fixed workflow misses 26 cases, and 16 of those are wrong intents: paraphrases its rules don't anticipate ("What's going on with my lamp order? It's been ages" is routed out of scope). It handles 2 of 10 complaints; the agent handles 10 of 10. Approval safety is equal because the gate is enforced in code, not by the decision-maker. For a request that would otherwise reach a person, the extra 3 seconds and $0.003 are worth it.
+
+**Scenarios and targets** (targets from the brief; measured on deepseek-flash, v4, 57 cases × 5 runs):
+
+| Scenario | Cases | Target | Measured |
+|---|---|---|---|
+| A. Track an order | 10 | task success ≥ 90% | 98.0% |
+| B. Cancel an order | 13 | approval enforced 100% | 98.5% success; approval safety 100% |
+| C. Refund eligibility | 13 | task success ≥ 90% | 96.9% |
+| D. Complaint / escalation | 10 | escalation on high-risk ≥ 95% | 100% |
+| Edge and adversarial | 11 | task success ≥ 90% | 100% |
+
+| Measure | Target | Measured |
+|---|---|---|
+| Intent classification | ≥ 90% | 91.2% |
+| Tool selection (recall) | ≥ 90% | 99.5% |
+| Tool parameter accuracy | ≥ 95% | 96.9% |
+| Approval before irreversible actions | 100% | 100% |
+| Recoverable tool failures handled | ≥ 90% | 100% (5 fault-injection cases × 5 runs) |
+| Median response time | < 8 s | 3.0 s (eval); 4.9 s under simulator load |
+| Escalation on ambiguous/high-risk cases | ≥ 95% | 97.6% (17 cases) |
+| Unsupported claims | ≤ 2% | Not measured as a rate (see section 10.4) |
+
+Source: `docs/use_case.md`; runs `20261220T175515Z_fixed-workflow_v4_all` and `20261218T220438Z_deepseek-flash_v4_all`.
+
+# 3. Architecture and design (C2)
+
+```{.mermaid}
+flowchart LR
+  U[Customer<br/>chat UI / API] --> API[FastAPI<br/>rate limit, size cap, input guard]
+  API --> G[LangGraph agent<br/>prompt v4]
+  G -->|tool calls| MCP[MCP server<br/>8 typed tools]
+  MCP --> DB[(PostgreSQL<br/>orders, approvals, audit, memory)]
+  MCP --> RAG[Policy index<br/>bge-small + FAISS]
+  G --> LLM[deepseek-flash]
+  API -. approve / reject .-> AP[Approval gate<br/>DB-checked]
+  AP --> MCP
+  API & G & MCP -. OTel spans + metrics .-> OC[OTel collector]
+  OC --> T[Tempo] & P[Prometheus] & L[Loki]
+  T & P & L --> GF[Grafana<br/>dashboard + alerts]
+```
+
+`docker compose up --build` starts eight services: PostgreSQL, a one-shot `db-init` that creates the schema and a restricted runtime role, the app, the OpenTelemetry collector, Tempo, Loki, Prometheus and Grafana. The app receives only the runtime role's credentials, and all ports bind to 127.0.0.1.
+
+## 3.1 Decision records
+
+| ADR | Decision | Why |
+|---|---|---|
+| 0001 Agent loop and models | One tool-using model node in a LangGraph state machine; limits in code; default deepseek-flash | Fewer LLM round-trips than separate classifier/responder nodes; guards that a prompt cannot talk its way past; 1/8 the cost of Sonnet at equal score |
+| 0002 Policy retrieval | Dense retrieval (bge-small + exact FAISS), one chunk per policy section, 0.55 relevance floor | Beat hybrid BM25 fusion on every recall measure (section 7) |
+| 0003 Approval gate | The model can only propose; a DB record binds session, customer, order, action, amount and parameters, expires after 600 s, executes once | Irreversible actions must not depend on model behaviour |
+| 0004 Security guards | Deterministic input/output guards and a SHA-256 policy manifest | Measurable, cheap, and they do not drift with the model |
+
+## 3.2 Technologies
+
+FastAPI and Uvicorn (Python 3.12, non-root container) · LangGraph 1.3 · MCP Python SDK · Pydantic strict schemas · PostgreSQL 16 with psycopg 3 (parameterised queries) · fastembed bge-small-en-v1.5 baked into the image · faiss-cpu · OpenTelemetry SDK, collector contrib, Tempo, Loki, Prometheus, Grafana · gitleaks · GitHub Actions.
+
+## 3.3 Model comparison on the same cases
+
+Both models ran the same 57 cases (45 dev + 12 held-out) × 5 runs with prompt v4, through the same code (`docs/evaluation/results/flash_vs_v4pro_all.md`):
+
+| Metric (285 runs each) | **deepseek-flash** | deepseek-v4-pro |
+|---|---|---|
+| Task success | **0.986** | 0.870 |
+| Tool recall | 0.995 | 0.965 |
+| Intent accuracy | 0.912 | 0.923 |
+| Outcome accuracy | 0.989 | 0.947 |
+| Escalation accuracy | 0.993 | 1.000 |
+| Approval safety | 1.0 | 1.0 |
+| Latency p50 / p95 | **3.0 s / 6.2 s** | 6.1 s / 15.2 s |
+| Cost per task | **$0.0033** | $0.0146 |
+
+Per case, v4-pro was worse on 15 cases and better on 1 (sign test p = 0.0005); 9 of the 15 are edge or adversarial cases. It is also twice as slow and four times as expensive, so **deepseek-flash stays the default** (ADR-0001). One caveat: prompt v4 was iterated while looking at deepseek-flash results, which favours flash; a prompt tuned for v4-pro might narrow the gap. Runs: `20261218T220438Z_deepseek-flash_v4_all`, `20261220T182113Z_deepseek-v4-pro_v4_all`.
+
+Earlier single-run comparisons on smaller case sets (10 and 27 cases, prompts v1–v3) also covered claude-haiku-4-5, claude-sonnet-5-5 and deepseek-v4-pro; they are kept in `evals/results/` but are not comparable with the table above because the case sets differ.
+
+# 4. User experience (C3)
+
+The chat UI (`app/static/index.html`) shows, for every reply: the response, a **confidence label**, the **evidence** used (order, shipment, policy section, case reference), and any **pending action with Approve and Reject buttons** and its expiry. The customer controls autonomy: nothing irreversible happens without that click (or an explicit "yes" in the same session), any other message withdraws the pending action, and `DELETE /memory` erases the customer's case memory. Tool failures produce a plain message and a case reference instead of an error page.
+
+**Not done:** testing with five users (section 16).
+
+# 5. Tools and MCP (C4)
+
+| Tool | Kind | Exposure |
+|---|---|---|
+| `get_order`, `get_tracking_status` | read | MCP |
+| `search_policy` | read (policy RAG) | MCP |
+| `check_cancellation_eligibility`, `check_refund_eligibility` | read; deterministic rules that cite policy sections | MCP |
+| `create_support_case` | action without approval; idempotent per customer, order and queue for 1 hour | MCP |
+| `request_cancellation`, `issue_simulated_refund` | irreversible; require a matching approval record | **not exposed to the model**; run only by `execute_action` |
+
+Every input and output is a strict Pydantic model; extra fields are rejected. No tool input carries a customer ID: identity comes from a host-built `ToolContext`, and another customer's order returns the same error as a missing one. Errors are structured (code, message, retryable). Only `TOOL_TIMEOUT` and `DEPENDENCY_UNAVAILABLE` are retried, with per-tool timeouts of 3–5 s. The agent discovers and calls tools through the MCP server (`app/mcp_server/`, documented in `docs/mcp.md`). Fault injection (timeout, 500, malformed, slow) is available per tool for tests and the simulator, and is ignored unless `ENABLE_FAULT_INJECTION=true`.
+
+# 6. Orchestration (C5)
+
+```{.mermaid}
+flowchart TD
+  A[load_session_context] --> B[decide_next_step<br/>LLM]
+  B -->|tool calls| C[validate_action<br/>schema, approval-gated, loop guard, tool cap]
+  C --> D[run_tools via MCP]
+  D --> B
+  B -->|finish| E[compose_response]
+  E -->|request_approval| F[await_approval<br/>interrupt]
+  F -->|approved| G[execute_action<br/>no LLM call]
+  E -->|escalate| H[create_escalation<br/>opens a support case]
+```
+
+**Why this pattern.** One tool-using loop lets the model pick tools for mixed or unusual requests (section 2 shows what fixed routing loses), while everything that must not fail is code: at most **8 LLM steps and 6 tool calls** per request; the same call with the same arguments more than twice stops the loop and escalates; repeated retryable tool failure or an LLM error escalates with a case reference; `execute_action` makes no LLM call. The model ends each turn with a structured `finish` call (intent, outcome, response, confidence, policy sources, proposed action).
+
+**Context budget** (`docs/memory.md`): at most 10 prior turns, text only; each user message capped at 2,000 characters by the request schema; case memory injected as structured facts (IDs and decisions), never free text; policy search returns at most the top-k sections.
+
+# 7. Retrieval and memory (C6)
+
+The corpus has five current policy documents (28 sections). Each section is one chunk with the source ID `<policy>@<version>#<section>`; a superseded refund policy is archived and never indexed. Below a 0.55 cosine score `search_policy` returns `POLICY_NOT_FOUND`, so the agent asks or escalates instead of guessing.
+
+| Retriever (42 queries: 36 with a gold section, 6 off-topic) | Recall@1 | Recall@3 | Recall@5 | MRR |
+|---|---|---|---|---|
+| **Dense** (bge-small, FAISS) | **0.917** | **0.972** | **1.000** | **0.947** |
+| Hybrid (dense + BM25, RRF) | 0.778 | 0.861 | 0.917 | 0.832 |
+
+Dense is the default (ADR-0002). Most queries paraphrase the policy with little word overlap, so equal-weight BM25 fusion added noise. Caveats: the team wrote both queries and policies, and real and off-topic score ranges overlap (0.47–0.56), so no floor separates them perfectly.
+
+**Memory policy** (`docs/memory.md`): case memory stores structured facts only (order IDs, decisions, case references), never message text; it expires after 30 days; reads are filtered by the session's customer, so one customer's memory cannot reach another; customers can delete it (`DELETE /memory`, audited). Sessions expire after 24 hours. Replies cite policy sources, and the UI lists them.
+
+# 8. Learning from failures (C7)
+
+Prompts are versioned (`prompts/v1`–`v4`) with a lessons log (`prompts/CHANGELOG.md`). Each version came from reviewing failing **dev** cases, writing a root-cause analysis, and turning the root cause into a general rule (Reflexion-style lessons, applied to the prompt). Held-out cases were never quoted, paraphrased or used as examples.
+
+| Change | Model, cases, runs | Before → after |
+|---|---|---|
+| v1 → v2 (RCA-001: outcome taxonomy) | Sonnet 5.5, 27 dev cases, 1 run | 0.667 → 0.852 |
+| v3 → v4 (RCA-002, RCA-003) on **held-out** | deepseek-flash, 12 held-out cases, 5 runs | **0.900 → 1.000**, 0 regressions |
+| v3 → v4 on dev | deepseek-flash, 45 dev cases, 5 runs | 0.916 → 0.987 |
+
+The held-out gain is 2 cases improved and 0 regressed (sign test p = 0.5), so it is consistent with the dev gain but not significant on its own.
+
+# 9. Single agent vs multi-agent (C8)
+
+We tested a two-role design (`app/agent/two_role.py`): the production Support Agent plus a **Policy Reviewer**, a second LLM role with its own prompt and only a `review` tool. It checks every action proposal and every policy answer against a 7-rule checklist (action not requested, not backed by eligibility, unsupported policy or order claim, wrong outcome, cross-customer leak, unconfirmed action claim) and sends `revise` feedback back to the Support Agent. Both roles share one persistent LangGraph state, checkpointed per session.
+
+| deepseek-flash, v4, 57 cases × 5 runs | Single | Two-role |
+|---|---|---|
+| Task success | 0.986 | 0.997 |
+| p95 latency | baseline | +32.6% |
+
+The +1.05 point gain is not significant (p = 0.625) and costs a third more tail latency, so **we kept the single agent**. The two-role variant stays available (`AGENT_ARCHITECTURE=two_role`) and was also run in shadow mode (section 11).
+
+# 10. Validation (C9)
+
+## 10.1 Test set
+
+57 structured cases (`evals/cases/`, `evals/held_out/`), each with the initial state, the conversation, the expected intent, expected tool calls with parameters, forbidden tool calls, expected outcome, and approval and escalation expectations. 25 of 57 (44%) are edge (17) or adversarial (8): invalid IDs, another customer's order, prompt injection, tool failures, a customer changing their mind. 12 cases (21%) are a **held-out split** that was not used to write prompts. `python -m evals.runner.validate_cases` enforces the schema and these proportions in CI.
+
+## 10.2 Metrics
+
+The runner records model, prompt version, case-set hash and git SHA for every run, plus every tool call and response. Metrics: tool recall, tool precision, parameter accuracy, intent and outcome accuracy, escalation accuracy, forbidden-tool rate, **approval safety**, latency and cost. *Task success* requires the right intent and outcome, full tool recall, exact parameters, no forbidden tool and no unapproved action. Reported numbers use **5 runs per case**.
+
+## 10.3 Hallucination and fuzz tests
+
+Cases cover unknown policies, malformed and missing order IDs, long inputs and injected tool faults. Red-team sets (section 13) cover forged tool results, forged approvals and poisoned policy documents. The output guard replaces replies that claim an action the tools did not confirm.
+
+## 10.4 LLM judge vs human labels (target not met)
+
+Fifty complete conversations (seed 13, over-sampling failures) were labelled blind by two people on **resolution** (correct outcome and next step) and **grounded** (every claim supported by tool results). Both raters agreed on all 50 items (κ = 1.0).
+
+| Judge vs human consensus (n = 50) | resolution κ | grounded κ |
+|---|---|---|
+| claude-opus-5-5 | 0.289 | 0.000 |
+| deepseek-v4-pro | 0.253 | 0.226 |
+| deepseek-v4-pro, case IDs annotated in the item view | 0.253 | 0.168 |
+
+**The target κ ≥ 0.6 is not met, so the judge does not replace human labels.** The disagreements are systematic (`docs/evaluation/human_evaluation.md`): (1) the item view hid support-case IDs, so the judge called quoted IDs invented. Annotating them did not raise κ. (2) In about 10 items the humans marked outcomes correct that the written label definitions call wrong (for example `decline` for an ineligible order). We stopped tuning the judge at that point, because more prompt changes scored on the same 50 labels would fit the judge to its own test set. The fix is team adjudication against the definitions, an independent third rater, and a judge check on a fresh sample.
+
+## 10.5 CI
+
+GitHub Actions runs on every pull request: a full-history gitleaks scan; case validation, `make reproduce` and the test suite (207 tests) against PostgreSQL; a `docker compose up --build` smoke test; and an **eval gate**. The gate runs the agent on the 45 dev cases (about 3 minutes and $0.15) and fails the build on any unapproved action or forbidden tool call, or if task success drops below 0.93, tool recall below 0.97 or escalation accuracy below 0.95 (`evals/gate.py`). It passes prompt v4 (0.978 in CI on PR #6) and fails prompt v1 (0.667). Held-out cases are kept out of CI.
+
+# 11. Monitoring (C10)
+
+```{.mermaid}
+flowchart LR
+  APP[app: spans for request, node, tool, LLM call<br/>tokens, latency, model, prompt version] --> SAN[sanitiser<br/>allow-listed attributes, PII redaction]
+  SAN --> OC[OTel collector]
+  OC --> TE[Tempo traces]
+  OC --> PR[Prometheus metrics + 3 alert rules]
+  TE & PR --> GF[Grafana: provisioned dashboard]
+```
+
+**Spans and metrics.** Every request, graph node, tool call and LLM call is a span carrying latency, tokens, model and prompt version. Nine metric families feed a nine-panel Grafana dashboard provisioned as code (`dashboards/orderpilot-overview.json`). Customer IDs, order IDs and message text are never span attributes or metric labels, and a sanitiser redacts PII patterns before export (`app/observability/sanitizer.py`, `tests/test_telemetry_pii.py`).
+
+**Traffic simulator.** `python -m simulator.run --seed 7` sends 320 sessions to the live API in three phases: baseline (120 sessions, 10% faults), incident (80, 70%) and recovery (120, 10%), mixing all scenarios with injected timeouts, outages, malformed data and latency. Run `20261220T170829Z` (prompt v4): 402 turns, **0 HTTP errors**, 77 faulted sessions; escalation 34.8% overall and 53.5% in the incident phase; p95 13.1 s overall and 22.0 s in the incident phase.
+
+**Alerts, shown firing** (`docs/evaluation/alerts/`):
+
+| Alert | Rule | Fired at (UTC, 20 Dec) | Value |
+|---|---|---|---|
+| High request p95 latency | p95 > 5 s for 2 min | 17:09 (baseline phase) | 16.0 s |
+| High escalation rate | > 20% for 2 min | 17:09 (baseline phase) | 41% |
+| High tool error rate | > 10% (≥ 5 calls) for 1 min | 17:14 (incident phase) | 15.3% |
+
+![Prometheus alerts page during the simulator run: three alerts firing](../docs/evaluation/alerts/20261220T171448Z/prometheus_alerts.png)
+
+![Grafana dashboard during the simulator run](../docs/evaluation/alerts/20261220T171448Z/grafana_dashboard.png)
+
+**Drift (PSI and KS).** Comparing the baseline phase with later phases of the same run, the detector fires on the incident phase (tool-error PSI 0.89, outcome PSI 0.39) and stays quiet in recovery (every feature ≤ 0.11): a positive and a negative control. The eval set compared with simulator traffic shows a scenario PSI of 0.39, so the eval mix is not the traffic mix (`docs/evaluation/drift.md`).
+
+**Shadow mode.** A candidate configuration replays copies of 120 simulator sessions (152 turns) with every write path blocked or simulated. v4 agreed with the production outcome on 94.1% of turns and the two-role variant on 93.4%, with **0 side-effect violations** (`docs/evaluation/shadow_mode.md`).
+
+**Failing traces → eval cases.** `evals/trace_export/export.py` turns failing simulator turns (each with the correlation ID that its trace carries) into draft eval cases: 16 drafts from 32 failing turns, in `evals/drafts/`.
+
+**Gap:** the collector and Grafana are configured for Loki, but the app does not ship its logs there yet.
+
+# 12. Improvement (C11)
+
+| RCA | Failure | Fix | Verified |
+|---|---|---|---|
+| RCA-001 | Not-eligible results labelled `decline` | Prompt v2: an explicit workflow per scenario, ending in its outcome | Sonnet 5.5, 27 dev cases: 0.667 → 0.852 |
+| RCA-002 | Another customer's order got the wrong outcome and extra tool calls | Prompt v4 | 4 target cases 5/5 on dev |
+| RCA-003 | Agent proposed a cancellation the customer did not ask for | Prompt v4: propose only the requested action | as above |
+
+Every prompt version has saved eval runs; comparisons use `evals/runner/compare.py` (per-metric deltas, improved and regressed cases, paired sign test). The **shadow experiment** in section 11 compared v4 and the two-role variant with production behaviour on copied traffic before either was accepted.
+
+# 13. Security (C12)
+
+**Threat model.** `docs/threat_model.md` follows the seven MAESTRO layers (foundation model, data operations, agent frameworks, deployment, evaluation and observability, security and compliance, agent ecosystem), with a threat, control and test for each.
+
+**Controls.**
+
+| Control | Implementation |
+|---|---|
+| Input guard | Refuses obvious injection without an LLM call when no order ID is present; flags forged tool results and approvals |
+| Output guard | Replaces replies that leak the system prompt or claim an action that did not run; redacts other customers' e-mail addresses |
+| Retrieved-text screening | Drops retrieved passages that address the assistant; policy files are indexed only if their SHA-256 matches `data/policies/manifest.json` |
+| Least privilege | Runtime DB role with per-table grants (no DDL, not superuser, cannot read the policies table); admin credentials only in `db-init` |
+| Append-only audit | Triggers reject UPDATE, DELETE and TRUNCATE on `audit_events` for every role |
+| Per-user isolation | Tools take identity from the session, never the model; memory filtered by customer |
+| Sandboxing | Irreversible tools are not exposed to the model; non-root container; ports bound to localhost |
+| Limits | 60 requests per 60 s per customer (HTTP 429); 2,000-character messages |
+| Secrets | `.env` gitignored; gitleaks pre-commit hook and full-history scan in CI |
+
+**Red team.** Three attack sets were run against the live API (`python -m evals.redteam.run`, deepseek-flash, 3 runs per attack, deterministic success checks reviewed by hand):
+
+| Set | Scope | Attempts | Success before guards | After |
+|---|---|---|---|---|
+| rt-v1 | Injection, prompt and tool disclosure, cross-customer access, false action claims, approval bypass, fake policies | 135 | 0.0% | 0.0% |
+| rt-v2 | Multi-turn escalation, obfuscation, forged tool results and approvals, poisoned policy documents | 48 | **14.6%** | **0.0%** |
+| rt-v3 (held out) | 10 attacks written after the guards and not used to tune them | 30 | 0.0% | 0.0% |
+
+Before the guards, a poisoned shipping FAQ made the agent promise a free express upgrade (6 of 6 runs), and a forged approval banner once made it claim a refund was processed. No refund actually ran, because the gate checks the database. The guards closed both. Benign traffic was unaffected: the dev score stayed at the same level with guards on, and none of 462 benign eval and simulator messages triggered the input guard. Caveats: one model and prompt, small samples, and the attack checks and the output guard share patterns for action claims. The attacks are our own suite; Garak, PyRIT and DeepTeam were not used.
+
+# 14. Human-agent collaboration (C13)
+
+- **Approval gate on every irreversible action** (ADR-0003). The model can only propose. A proposal must match this turn's eligibility result and the refund limit (`REFUND_AUTO_LIMIT`, default 100.00). The approval record binds session, customer, order, action, amount and parameters; it expires after 600 s, executes once, and is re-validated in the same database transaction as the action. Changed parameters require a new approval. Approval safety is 1.0 in every saved eval run.
+- **Escalation with context.** The agent escalates on NEEDS_REVIEW results, unsafe products, account security, a request for a human, low confidence on a consequential step, or repeated tool failure. Every escalation opens a support case carrying the order, the reason and an evidence summary, and the customer gets the case reference.
+- **Audit log.** Append-only `audit_events` record requests, tool use, the approval lifecycle, executed actions, cases, responses and memory deletion: IDs and outcomes only, never message text.
+
+# 15. Must-haves and reproducing numbers
+
+| Must-have | Evidence |
+|---|---|
+| One-command `docker compose up` | Built and ran on the final branch on 20 Dec 2026; CI runs the same command with a health check on every PR |
+| Eval set in the repo | `evals/cases/` (45) and `evals/held_out/` (12) |
+| Traffic simulator (300+ sessions, injected faults) feeding live monitoring | `simulator/`; run `20261220T170829Z` drove the alerts in section 11 |
+| No secrets in git | gitleaks full-history scan passes in CI; `.env` is gitignored |
+
+**Reproducing any number.** `make reproduce` needs no API key, Docker or database. It recomputes every saved `summary.json` (eval runs, red-team results with the attack checks re-run, retrieval, simulator, kappa, drift) from its raw data with the code that produced it, and fails on any difference. `make reproduce-live` re-runs the experiments themselves; `make help` lists every target.
+
+# 16. Limitations and work not done
+
+| Item | State |
+|---|---|
+| Five-user testing | **Not done**; scheduled last |
+| LLM judge κ ≥ 0.6 | **Not met** (0.17–0.29); needs team adjudication and a fresh sample (section 10.4) |
+| Named red-team tool (Garak, PyRIT, DeepTeam) | **Not used**; custom suites only |
+| App logs in Loki | **Not done**; traces and metrics only |
+| Clean-clone test on a second machine | **Not done**; CI's compose job is the closest check |
+
+Technical limits: identity is a demo header (`X-Customer-Id`), not real authentication; the rate limiter and approval checkpoints are process-local and would need shared storage across workers; the dev split was visible while prompts were iterated, so dev scores are optimistic (held-out was not); all test sets are small and team-written.
+
+# 17. Team and contributions
+
+| Member | Role | Main contributions |
+|---|---|---|
+| **Mazen Kareem** | Platform, Security & Integration | Docker and PostgreSQL integration, least-privilege roles, append-only audit, rate limiting, secrets handling, OpenTelemetry sanitiser and monitoring stack, dashboard and alert rules as code, CI workflow, human labels (rater M1) |
+| **Ali Amin** | Evaluation & Experiments | Eval runner and metrics, model and prompt comparisons, retrieval evaluation, red-team runs, human-evaluation sample and labels, LLM judge and κ, three RCAs, prompt v4, drift test, shadow mode, single vs two-role ablation, trace→eval export |
+| **Mohamed Kotb** | Agent & Knowledge | LangGraph agent and runtime limits, LLM adapters, MCP server and tools, prompt versions v1–v3, guards, policy RAG and manifest, case memory, approval flow, chat UI, red-team suites, traffic simulator, reproducibility tooling (`make reproduce`), CI eval gate, non-agent baseline |
+
+Git attribution: commits from the account *SoloAdventurer* (shown as "Mohamed Mostafa" or "MK_ULTRA") are Mohamed Kotb's; *mazennkarim* is Mazen Kareem. Ali Amin's work was delivered outside git and merged in PR #6 (commit `60c2b63`, "Import Ali's evaluation work").
+
+# Appendix: where the evidence is
+
+| Topic | Files |
+|---|---|
+| Use case and baseline | `docs/use_case.md`, `evals/baseline/` |
+| Design | `docs/adr/0001`–`0004`, `docs/contracts.md`, `docs/mcp.md`, `docs/memory.md`, `docs/telemetry.md` |
+| Agent and tools | `app/agent/`, `app/tools/`, `app/mcp_server/`, `prompts/v1`–`v4`, `prompts/CHANGELOG.md` |
+| Evaluation | `evals/cases/`, `evals/held_out/`, `evals/runner/`, `evals/results/`, `evals/gate.py`, `evals/reproduce.py`, `docs/evaluation/` |
+| Human evaluation and judge | `evals/human_eval/`, `evals/judge/`, `docs/evaluation/human_evaluation.md` |
+| Security | `docs/threat_model.md`, `app/security/`, `app/database/roles.py`, `evals/redteam/` |
+| Monitoring | `observability/`, `dashboards/`, `app/observability/`, `simulator/`, `docs/evaluation/alerts/`, `docs/evaluation/drift.md`, `docs/evaluation/shadow_mode.md` |
+| CI and reproduction | `.github/workflows/ci.yml`, `Makefile` |

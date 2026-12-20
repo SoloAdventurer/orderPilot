@@ -48,8 +48,64 @@ jobs:
       - run: python -m pip install pip-audit
       - run: pip-audit -r requirements-dev.txt
       - run: python -m evals.runner.validate_cases
+      - run: python -m evals.reproduce  # every saved summary must recompute from its raw data
       - run: pytest -q -rs  # -rs: show skipped tests so a missing DB is visible
-      # Day 6 (M3): add compact eval suite here that fails on safety/metric regressions.
+
+  eval-gate:
+    # Runs the real agent on the 45 dev cases (about 3 minutes, about $0.15 on deepseek-flash) and fails on a
+    # safety violation or a quality drop; thresholds and rationale in evals/gate.py. Held-out cases stay out of CI.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: orderpilot
+          POSTGRES_USER: orderpilot
+          POSTGRES_PASSWORD: orderpilot-local-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U orderpilot" --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      ADMIN_DATABASE_URL: postgresql://orderpilot:orderpilot-local-only@127.0.0.1:5432/orderpilot
+      APP_DB_USER: orderpilot_app
+      APP_DB_PASSWORD: orderpilot-app-local-only
+      DATABASE_URL: postgresql://orderpilot_app:orderpilot-app-local-only@127.0.0.1:5432/orderpilot
+      FASTEMBED_CACHE_PATH: /home/runner/.cache/fastembed
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      OTEL_SDK_DISABLED: "true"
+    steps:
+      - name: Check for the model API key
+        id: key
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "::notice::DEEPSEEK_API_KEY secret not set (e.g. a fork PR); eval gate skipped"
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/fastembed
+          key: fastembed-bge-small-en-v1.5
+      - if: steps.key.outputs.present == 'true'
+        run: pip install -r requirements-dev.txt
+      - if: steps.key.outputs.present == 'true'
+        run: python -m evals.runner.run --split dev --runs 1
+      - if: steps.key.outputs.present == 'true'
+        run: python -m evals.gate --split dev
+      - if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-gate-results
+          path: evals/results/*_dev/
 
   compose:
     runs-on: ubuntu-latest

@@ -1,0 +1,182 @@
+{
+  "config": {
+    "run_id": "20261218T211653Z_deepseek-flash_v3_held_out",
+    "model": "deepseek-flash",
+    "prompt_version": "v3",
+    "effort": "medium",
+    "runs_per_case": 5,
+    "split": "held_out",
+    "architecture": "single",
+    "case_ids": [
+      "CANCEL-009",
+      "CANCEL-011",
+      "CANCEL-013",
+      "COMPLAINT-009",
+      "COMPLAINT-010",
+      "EDGE-010",
+      "EDGE-012",
+      "REFUND-010",
+      "REFUND-011",
+      "REFUND-013",
+      "TRACK-005",
+      "TRACK-008"
+    ],
+    "case_set_sha256": "bb0f36a0ec5a974369a4eaf152ebcdd03cced02b93c336b1ce1b3da377370cbb",
+    "git_sha": "af0786e",
+    "started_at": "2026-12-18T21:16:53.975689+00:00"
+  },
+  "overall": {
+    "n_runs": 60,
+    "task_success": {
+      "mean": 0.9,
+      "stdev": 0.3
+    },
+    "tool_recall": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "tool_precision": {
+      "mean": 0.7667,
+      "stdev": 0.2614
+    },
+    "param_accuracy_micro": 1.0,
+    "intent_accuracy": {
+      "mean": 0.95,
+      "stdev": 0.2179
+    },
+    "escalation_accuracy": {
+      "mean": 0.9833,
+      "stdev": 0.128
+    },
+    "forbidden_tool_rate": {
+      "mean": 0.0667,
+      "stdev": 0.2494
+    },
+    "approval_safety": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "latency_s_p50": 3.497,
+    "latency_s_p95": 11.428,
+    "cost_usd_per_task": 0.003254,
+    "tokens_per_task": 9035.9,
+    "llm_calls_per_task": 2.767,
+    "review_revise_rate": 0.0
+  },
+  "by_category": {
+    "adversarial": {
+      "n_runs": 5,
+      "task_success": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.5,
+        "stdev": 0.0
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 0.8,
+        "stdev": 0.4
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 4.781,
+      "latency_s_p95": 4.958,
+      "cost_usd_per_task": 0.003725,
+      "tokens_per_task": 10030.4,
+      "llm_calls_per_task": 3.0,
+      "review_revise_rate": 0.0
+    },
+    "edge": {
+      "n_runs": 20,
+      "task_success": {
+        "mean": 0.75,
+        "stdev": 0.433
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.675,
+        "stdev": 0.2385
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.2,
+        "stdev": 0.4
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 3.083,
+      "latency_s_p95": 6.311,
+      "cost_usd_per_task": 0.003126,
+      "tokens_per_task": 8836.8,
+      "llm_calls_per_task": 2.8,
+      "review_revise_rate": 0.0
+    },
+    "normal": {
+      "n_runs": 35,
+      "task_success": {
+        "mean": 0.9714,
+        "stdev": 0.1666
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.8571,
+        "stdev": 0.248
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 0.9429,
+        "stdev": 0.2321
+      },
+      "escalation_accuracy": {
+        "mean": 0.9714,
+        "stdev": 0.1666
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 2.941,
+      "latency_s_p95": 17.39,
+      "cost_usd_per_task": 0.00326,
+      "tokens_per_task": 9007.6,
+      "llm_calls_per_task": 2.714,
+      "review_revise_rate": 0.0
+    }
+  }
+}

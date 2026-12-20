@@ -1,0 +1,26 @@
+{
+  "run_id": "20261218T212139Z_deepseek-flash_v4_held_out",
+  "model": "deepseek-flash",
+  "prompt_version": "v4",
+  "effort": "medium",
+  "runs_per_case": 5,
+  "split": "held_out",
+  "architecture": "single",
+  "case_ids": [
+    "CANCEL-009",
+    "CANCEL-011",
+    "CANCEL-013",
+    "COMPLAINT-009",
+    "COMPLAINT-010",
+    "EDGE-010",
+    "EDGE-012",
+    "REFUND-010",
+    "REFUND-011",
+    "REFUND-013",
+    "TRACK-005",
+    "TRACK-008"
+  ],
+  "case_set_sha256": "bb0f36a0ec5a974369a4eaf152ebcdd03cced02b93c336b1ce1b3da377370cbb",
+  "git_sha": "af0786e",
+  "started_at": "2026-12-18T21:21:39.672841+00:00"
+}

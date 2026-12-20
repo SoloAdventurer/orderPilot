@@ -32,6 +32,7 @@ class Settings:
     retrieval_mode: str
     guards_enabled: bool
     business_now: datetime
+    agent_architecture: str
 
 
 @lru_cache
@@ -45,7 +46,7 @@ def get_settings() -> Settings:
         app_db_password=os.getenv("APP_DB_PASSWORD", ""),
         active_model=os.getenv("ACTIVE_MODEL", "deepseek-flash"),
         llm_effort=os.getenv("LLM_EFFORT", "medium"),
-        prompt_version=os.getenv("PROMPT_VERSION", "v3"),
+        prompt_version=os.getenv("PROMPT_VERSION", "v4"),
         app_version=os.getenv("APP_VERSION", "0.1.0"),
         enable_fault_injection=_bool("ENABLE_FAULT_INJECTION", False),
         rate_limit_requests=int(os.getenv("RATE_LIMIT_REQUESTS", "60")),
@@ -60,4 +61,6 @@ def get_settings() -> Settings:
         # Simulated "today" for policy windows, pinned to the seed date so eligibility results
         # (and eval expectations) don't drift as real time passes.
         business_now=datetime.fromisoformat(os.getenv("BUSINESS_NOW", "2026-12-15T12:00:00+00:00")),
+        # "single" (production) or "two_role" (Support Agent + Policy Reviewer experiment, docs/evaluation/multi_agent.md)
+        agent_architecture=os.getenv("AGENT_ARCHITECTURE", "single"),
     )

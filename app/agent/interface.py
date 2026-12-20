@@ -40,3 +40,4 @@ class TurnResult(BaseModel):
     llm_calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
+    reviews: list[dict[str, Any]] = Field(default_factory=list)  # two-role experiment: Policy Reviewer verdicts

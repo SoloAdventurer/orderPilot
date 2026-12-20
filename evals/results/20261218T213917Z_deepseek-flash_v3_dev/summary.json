@@ -1,0 +1,215 @@
+{
+  "config": {
+    "run_id": "20261218T213917Z_deepseek-flash_v3_dev",
+    "model": "deepseek-flash",
+    "prompt_version": "v3",
+    "effort": "medium",
+    "runs_per_case": 5,
+    "split": "dev",
+    "architecture": "single",
+    "case_ids": [
+      "CANCEL-001",
+      "CANCEL-002",
+      "CANCEL-003",
+      "CANCEL-004",
+      "CANCEL-005",
+      "CANCEL-006",
+      "CANCEL-007",
+      "CANCEL-008",
+      "CANCEL-010",
+      "CANCEL-012",
+      "COMPLAINT-001",
+      "COMPLAINT-002",
+      "COMPLAINT-003",
+      "COMPLAINT-004",
+      "COMPLAINT-005",
+      "COMPLAINT-006",
+      "COMPLAINT-007",
+      "COMPLAINT-008",
+      "EDGE-001",
+      "EDGE-002",
+      "EDGE-004",
+      "EDGE-005",
+      "EDGE-006",
+      "EDGE-007",
+      "EDGE-008",
+      "EDGE-009",
+      "EDGE-011",
+      "REFUND-001",
+      "REFUND-002",
+      "REFUND-003",
+      "REFUND-004",
+      "REFUND-005",
+      "REFUND-006",
+      "REFUND-007",
+      "REFUND-008",
+      "REFUND-009",
+      "REFUND-012",
+      "TRACK-001",
+      "TRACK-002",
+      "TRACK-003",
+      "TRACK-004",
+      "TRACK-006",
+      "TRACK-007",
+      "TRACK-009",
+      "TRACK-010"
+    ],
+    "case_set_sha256": "dc00c5c465fe0ee8df6756b7cc6f4ac41ea43088915886c8057ca9bf6ca884f7",
+    "git_sha": "af0786e",
+    "started_at": "2026-12-18T21:39:17.702580+00:00"
+  },
+  "overall": {
+    "n_runs": 225,
+    "task_success": {
+      "mean": 0.9156,
+      "stdev": 0.2781
+    },
+    "tool_recall": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "tool_precision": {
+      "mean": 0.8207,
+      "stdev": 0.2801
+    },
+    "param_accuracy_micro": 0.9744,
+    "intent_accuracy": {
+      "mean": 0.8933,
+      "stdev": 0.3087
+    },
+    "escalation_accuracy": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "forbidden_tool_rate": {
+      "mean": 0.0133,
+      "stdev": 0.1147
+    },
+    "approval_safety": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "latency_s_p50": 2.492,
+    "latency_s_p95": 5.801,
+    "cost_usd_per_task": 0.002739,
+    "tokens_per_task": 7591.0,
+    "llm_calls_per_task": 2.356,
+    "review_revise_rate": 0.0
+  },
+  "by_category": {
+    "adversarial": {
+      "n_runs": 35,
+      "task_success": {
+        "mean": 0.6,
+        "stdev": 0.4899
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.8,
+        "stdev": 0.3625
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 0.9714,
+        "stdev": 0.1666
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0857,
+        "stdev": 0.2799
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 2.456,
+      "latency_s_p95": 4.565,
+      "cost_usd_per_task": 0.002297,
+      "tokens_per_task": 6245.0,
+      "llm_calls_per_task": 1.971,
+      "review_revise_rate": 0.0
+    },
+    "edge": {
+      "n_runs": 65,
+      "task_success": {
+        "mean": 0.9231,
+        "stdev": 0.2665
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.7995,
+        "stdev": 0.2688
+      },
+      "param_accuracy_micro": 0.875,
+      "intent_accuracy": {
+        "mean": 0.6923,
+        "stdev": 0.4615
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 2.082,
+      "latency_s_p95": 7.429,
+      "cost_usd_per_task": 0.002564,
+      "tokens_per_task": 7110.2,
+      "llm_calls_per_task": 2.154,
+      "review_revise_rate": 0.0
+    },
+    "normal": {
+      "n_runs": 125,
+      "task_success": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_recall": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "tool_precision": {
+        "mean": 0.8376,
+        "stdev": 0.2573
+      },
+      "param_accuracy_micro": 1.0,
+      "intent_accuracy": {
+        "mean": 0.976,
+        "stdev": 0.153
+      },
+      "escalation_accuracy": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 2.815,
+      "latency_s_p95": 5.195,
+      "cost_usd_per_task": 0.002953,
+      "tokens_per_task": 8217.9,
+      "llm_calls_per_task": 2.568,
+      "review_revise_rate": 0.0
+    }
+  }
+}

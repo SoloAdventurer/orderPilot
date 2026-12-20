@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app.agent.llm import LLM, LLMError
 from app.agent.mcp_gateway import McpToolGateway, get_gateway
+from app.agent.two_role import PolicyReviewer, make_policy_review_node, should_review
 from app.agent.state import (
     LOOP_GUARD_REPEATS,
     MAX_STEPS_PER_REQUEST,
@@ -235,7 +236,10 @@ def perform_decision(pending: dict[str, Any], decision: str, ctx: ToolContext,
             "retrieved_policy_sources": []}
 
 
-def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = None, checkpointer=None):
+def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = None, checkpointer=None,
+                reviewer: PolicyReviewer | None = None):
+    """reviewer=None is the production single-agent graph; a PolicyReviewer adds the two-role
+    policy_review node (app/agent/two_role.py) used in the single-vs-multi-agent experiment."""
     gateway = gateway or get_gateway()
     mcp_tools = gateway.tool_definitions()
     available = {t["name"] for t in mcp_tools}
@@ -262,6 +266,8 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
             "pending_action": None,
             "approval_status": "none",
             "proposal_rejections": 0,
+            "reviews": [],
+            "review_rounds": 0,
             "step_count": 0,
             "llm_calls": 0,
             "input_tokens": 0,
@@ -550,9 +556,18 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
         return update
 
     def route_after_decide(state: AgentState) -> Literal["validate_action", "request_approval", "create_escalation",
-                                                         "compose_response"]:
+                                                         "compose_response", "policy_review"]:
         if state["pending_tool_calls"]:
             return "validate_action"
+        if not set(state["risk_flags"]) & _ESCALATING_FLAGS and should_review(state, reviewer):
+            return "policy_review"
+        return route_finish(state)
+
+    def route_after_review(state: AgentState) -> Literal["decide_next_step", "request_approval", "create_escalation",
+                                                         "compose_response"]:
+        return "decide_next_step" if state.get("finish") is None else route_finish(state)
+
+    def route_finish(state: AgentState) -> Literal["request_approval", "create_escalation", "compose_response"]:
         finish = _finish(state)
         escalating = (set(state["risk_flags"]) & _ESCALATING_FLAGS
                       or (finish and finish.outcome == Outcome.ESCALATE)
@@ -585,12 +600,17 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
         g.add_node(node.__name__, traced_node(node.__name__)(node))
     g.add_edge(START, "load_session_context")
     g.add_edge("load_session_context", "decide_next_step")
-    g.add_conditional_edges("decide_next_step", route_after_decide)
+    decide_targets = ["validate_action", "request_approval", "create_escalation", "compose_response"]
+    g.add_conditional_edges("decide_next_step", route_after_decide,
+                            decide_targets + (["policy_review"] if reviewer is not None else []))
     g.add_conditional_edges("validate_action", route_after_validate)
     g.add_conditional_edges("run_tools", route_after_tools)
     g.add_conditional_edges("request_approval", route_after_proposal)
     g.add_edge("create_escalation", "compose_response")
     g.add_conditional_edges("compose_response", route_after_compose)
+    if reviewer is not None:
+        g.add_node("policy_review", traced_node("policy_review")(make_policy_review_node(reviewer)))
+        g.add_conditional_edges("policy_review", route_after_review)
     g.add_edge("await_approval", "execute_action")
     g.add_edge("execute_action", END)
     return g.compile(checkpointer=checkpointer)

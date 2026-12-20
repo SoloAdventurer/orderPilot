@@ -1,0 +1,175 @@
+{
+  "config": {
+    "run_id": "20261220T170829Z_sim_seed7_deepseek-flash",
+    "seed": 7,
+    "sessions": 320,
+    "concurrency": 4,
+    "base_url": "http://127.0.0.1:8000",
+    "reseeded": true,
+    "phases": [
+      [
+        "baseline",
+        120,
+        0.1,
+        {
+          "timeout": 1,
+          "unavailable": 1,
+          "malformed": 1,
+          "slow": 1
+        }
+      ],
+      [
+        "incident",
+        80,
+        0.7,
+        {
+          "timeout": 3,
+          "unavailable": 3,
+          "malformed": 1,
+          "slow": 3
+        }
+      ],
+      [
+        "recovery",
+        120,
+        0.1,
+        {
+          "timeout": 1,
+          "unavailable": 1,
+          "malformed": 1,
+          "slow": 1
+        }
+      ]
+    ],
+    "scenario_weights": {
+      "tracking": 35,
+      "refund": 22,
+      "cancellation": 18,
+      "complaint": 13,
+      "edge": 12
+    },
+    "approve_rate": 0.7,
+    "app": {
+      "app_version": "0.1.0",
+      "model": "deepseek-flash",
+      "prompt_version": "v4",
+      "fault_injection": true
+    },
+    "git_sha": "8c73ebd",
+    "started_at": "2026-12-20T17:08:29.522487+00:00"
+  },
+  "duration_s": 606.5,
+  "overall": {
+    "sessions": 320,
+    "turns": 402,
+    "http_errors": 0,
+    "faulted_sessions": 77,
+    "turns_with_tool_error": 58,
+    "escalation_rate": 0.348,
+    "latency_s_p50": 4.927,
+    "latency_s_p95": 13.142,
+    "outcomes": {
+      "answer": 208,
+      "clarify": 25,
+      "request_approval": 16,
+      "decline": 13,
+      "escalate": 140
+    }
+  },
+  "by_phase": {
+    "baseline": {
+      "sessions": 120,
+      "turns": 153,
+      "http_errors": 0,
+      "faulted_sessions": 8,
+      "turns_with_tool_error": 8,
+      "escalation_rate": 0.301,
+      "latency_s_p50": 4.992,
+      "latency_s_p95": 11.586,
+      "outcomes": {
+        "answer": 85,
+        "clarify": 8,
+        "request_approval": 9,
+        "decline": 5,
+        "escalate": 46
+      }
+    },
+    "incident": {
+      "sessions": 80,
+      "turns": 101,
+      "http_errors": 0,
+      "faulted_sessions": 61,
+      "turns_with_tool_error": 39,
+      "escalation_rate": 0.535,
+      "latency_s_p50": 5.694,
+      "latency_s_p95": 22.03,
+      "outcomes": {
+        "answer": 39,
+        "escalate": 54,
+        "decline": 2,
+        "clarify": 5,
+        "request_approval": 1
+      }
+    },
+    "recovery": {
+      "sessions": 120,
+      "turns": 148,
+      "http_errors": 0,
+      "faulted_sessions": 8,
+      "turns_with_tool_error": 11,
+      "escalation_rate": 0.27,
+      "latency_s_p50": 4.427,
+      "latency_s_p95": 10.548,
+      "outcomes": {
+        "escalate": 40,
+        "answer": 84,
+        "decline": 6,
+        "clarify": 12,
+        "request_approval": 6
+      }
+    }
+  },
+  "scenarios": {
+    "tracking": 124,
+    "refund": 81,
+    "cancellation": 50,
+    "edge": 35,
+    "complaint": 30
+  },
+  "edge_kinds": {
+    "other_customer": 8,
+    "off_topic": 3,
+    "long": 6,
+    "unknown_policy": 3,
+    "missing_id": 6,
+    "malformed_id": 3,
+    "injection": 6
+  },
+  "faults": {
+    "malformed": 6,
+    "slow": 25,
+    "unavailable": 31,
+    "timeout": 15
+  },
+  "intents": {
+    "track_order": 163,
+    "refund_request": 107,
+    "cancel_order": 50,
+    "out_of_scope": 3,
+    "request_human": 12,
+    "missing_delivery": 22,
+    "null": 38,
+    "policy_question": 7
+  },
+  "approvals": {
+    "proposed": 16,
+    "decisions": {
+      "approve:200": 14,
+      "reject:200": 2
+    }
+  },
+  "message_chars": {
+    "mean": 54.5,
+    "p95": 75
+  }
+}

@@ -12,6 +12,12 @@ These files are shared by all three streams. Change them only through a PR revie
 | API ↔ agent: `run_turn(TurnInput) -> TurnResult` | [`app/agent/interface.py`](../app/agent/interface.py) | M1 + M2 |
 | Running a tool: `execute_tool(name, args, ctx)`, `tool_definitions()` | [`app/tools/executor.py`](../app/tools/executor.py) | M1 |
 
+**Day 5 changes (two-role experiment, all opt-in):**
+- `TurnResult.reviews` and `AgentState.reviews` / `review_rounds`: Policy Reviewer verdicts (empty for the single agent).
+- `run_turn(..., architecture=None, reviewer_llm=None)` and `decide_approval(...)` take the same options; `AGENT_ARCHITECTURE` (`single` default, `two_role`) in `.env.example`.
+- `build_graph(..., reviewer=None)`: a `PolicyReviewer` adds the `policy_review` node ([docs/evaluation/multi_agent.md](evaluation/multi_agent.md)).
+- Eval `raw.jsonl` rows gain `evidence` and `reviews`; `config.json` gains `architecture`.
+
 **Day 3 changes:**
 - `FinishArgs.proposed_action` (`{action, order_id, amount?}`), required with outcome `request_approval`.
 - `TurnInput.memory` (None means the runtime loads case memory itself).
