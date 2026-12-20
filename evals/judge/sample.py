@@ -191,18 +191,24 @@ def main() -> None:
     p.add_argument("--raters", nargs="+", default=["rater_ali", "rater_m1", "rater_m2"])
     p.add_argument("--no-replay", action="store_true", help="skip DB replay of tool results (no Postgres)")
     p.add_argument("--version", default="v1")
+    p.add_argument("--out", default=str(OUT),
+                   help="folder for the sample, packet and rating sheets; use a new one for a fresh sample "
+                        "(e.g. evals/human_eval/v3) so packet.md and the existing labels are left alone")
     args = p.parse_args()
+    out = Path(args.out)
+    if out.resolve() == OUT.resolve() and (OUT / "packet.md").exists() and args.version != "v1":
+        raise SystemExit("evals/human_eval/ already holds the labelled v1 sample; pass --out evals/human_eval/<version>")
 
     picked = stratified_sample(load_rows(args.runs), args.n, args.seed)
     items = build_items(picked, replay=not args.no_replay)
-    OUT.mkdir(parents=True, exist_ok=True)
-    sample_path = OUT / f"sample_{args.version}.jsonl"
+    out.mkdir(parents=True, exist_ok=True)
+    sample_path = out / f"sample_{args.version}.jsonl"
     sample_path.write_text("".join(json.dumps(it, default=str) + "\n" for it in items), encoding="utf-8")
-    write_packet(items, OUT / "packet.md")
-    write_sheets(items, args.raters, OUT / "labels")
+    write_packet(items, out / "packet.md")
+    write_sheets(items, args.raters, out / "labels")
     fails = sum(1 for it in items if not it["key"]["auto_task_success"])
     print(f"{len(items)} items ({fails} automatic failures, {len({it['case_id'] for it in items})} cases) "
-          f"-> {sample_path.relative_to(ROOT.parent)}")
+          f"-> {sample_path}")
 
 
 if __name__ == "__main__":

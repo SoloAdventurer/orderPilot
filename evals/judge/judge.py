@@ -88,7 +88,8 @@ def main() -> None:
         row = judge_item(llm, system, item)
         rows.append(row)
         print(f"{row['item_id']}: resolution={row['resolution'] or '?'} grounded={row['grounded'] or '?'}")
-    labels_dir = HUMAN_EVAL / "labels"
+    # labels go next to the sample they judge, so a fresh sample's labels never mix with the v1 ones
+    labels_dir = Path(args.sample).parent / "labels"
     labels_dir.mkdir(parents=True, exist_ok=True)
     name = f"llm_judge_{args.model}" + (f"_{args.tag}" if args.tag else "")
     out = labels_dir / f"{name}.csv"
@@ -97,7 +98,7 @@ def main() -> None:
         w.writerow(["item_id", "resolution", "grounded", "comment"])
         for r in rows:
             w.writerow([r["item_id"], r["resolution"], r["grounded"], r["comment"]])
-    (HUMAN_EVAL / f"{name}_raw.jsonl").write_text(
+    (Path(args.sample).parent / f"{name}_raw.jsonl").write_text(
         "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     print(f"saved {out}")
 
