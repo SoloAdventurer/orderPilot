@@ -48,6 +48,7 @@ jobs:
       - run: python -m pip install pip-audit
       - run: pip-audit -r requirements-dev.txt
       - run: python -m evals.runner.validate_cases
+      - run: python -m evals.reproduce  # every saved summary must recompute from its raw data
       - run: pytest -q -rs  # -rs: show skipped tests so a missing DB is visible
       # Day 6 (M3): add compact eval suite here that fails on safety/metric regressions.
 
