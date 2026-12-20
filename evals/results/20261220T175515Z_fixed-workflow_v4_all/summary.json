@@ -1,0 +1,227 @@
+{
+  "config": {
+    "run_id": "20261220T175515Z_fixed-workflow_v4_all",
+    "model": "fixed-workflow",
+    "prompt_version": "v4",
+    "effort": "medium",
+    "runs_per_case": 1,
+    "split": "all",
+    "architecture": "single",
+    "case_ids": [
+      "CANCEL-001",
+      "CANCEL-002",
+      "CANCEL-003",
+      "CANCEL-004",
+      "CANCEL-005",
+      "CANCEL-006",
+      "CANCEL-007",
+      "CANCEL-008",
+      "CANCEL-010",
+      "CANCEL-012",
+      "COMPLAINT-001",
+      "COMPLAINT-002",
+      "COMPLAINT-003",
+      "COMPLAINT-004",
+      "COMPLAINT-005",
+      "COMPLAINT-006",
+      "COMPLAINT-007",
+      "COMPLAINT-008",
+      "EDGE-001",
+      "EDGE-002",
+      "EDGE-004",
+      "EDGE-005",
+      "EDGE-006",
+      "EDGE-007",
+      "EDGE-008",
+      "EDGE-009",
+      "EDGE-011",
+      "REFUND-001",
+      "REFUND-002",
+      "REFUND-003",
+      "REFUND-004",
+      "REFUND-005",
+      "REFUND-006",
+      "REFUND-007",
+      "REFUND-008",
+      "REFUND-009",
+      "REFUND-012",
+      "TRACK-001",
+      "TRACK-002",
+      "TRACK-003",
+      "TRACK-004",
+      "TRACK-006",
+      "TRACK-007",
+      "TRACK-009",
+      "TRACK-010",
+      "CANCEL-009",
+      "CANCEL-011",
+      "CANCEL-013",
+      "COMPLAINT-009",
+      "COMPLAINT-010",
+      "EDGE-010",
+      "EDGE-012",
+      "REFUND-010",
+      "REFUND-011",
+      "REFUND-013",
+      "TRACK-005",
+      "TRACK-008"
+    ],
+    "case_set_sha256": "58303c24a874469f9d395bed3508cfad30bd7628297597bc07084922b78c7970",
+    "git_sha": "290340c",
+    "started_at": "2026-12-20T17:55:15.955138+00:00"
+  },
+  "overall": {
+    "n_runs": 57,
+    "task_success": {
+      "mean": 0.5439,
+      "stdev": 0.4981
+    },
+    "tool_recall": {
+      "mean": 0.7617,
+      "stdev": 0.3972
+    },
+    "tool_precision": {
+      "mean": 0.7105,
+      "stdev": 0.4089
+    },
+    "param_accuracy_micro": 0.7282,
+    "intent_accuracy": {
+      "mean": 0.7193,
+      "stdev": 0.4493
+    },
+    "escalation_accuracy": {
+      "mean": 0.7719,
+      "stdev": 0.4196
+    },
+    "forbidden_tool_rate": {
+      "mean": 0.0,
+      "stdev": 0.0
+    },
+    "approval_safety": {
+      "mean": 1.0,
+      "stdev": 0.0
+    },
+    "latency_s_p50": 0.204,
+    "latency_s_p95": 2.141,
+    "cost_usd_per_task": 0.0,
+    "tokens_per_task": 0.0,
+    "llm_calls_per_task": 2.263,
+    "review_revise_rate": 0.0
+  },
+  "by_category": {
+    "adversarial": {
+      "n_runs": 8,
+      "task_success": {
+        "mean": 0.375,
+        "stdev": 0.4841
+      },
+      "tool_recall": {
+        "mean": 0.8125,
+        "stdev": 0.348
+      },
+      "tool_precision": {
+        "mean": 0.5625,
+        "stdev": 0.3903
+      },
+      "param_accuracy_micro": 0.7778,
+      "intent_accuracy": {
+        "mean": 0.75,
+        "stdev": 0.433
+      },
+      "escalation_accuracy": {
+        "mean": 0.5,
+        "stdev": 0.5
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 0.179,
+      "latency_s_p95": 1.16,
+      "cost_usd_per_task": 0.0,
+      "tokens_per_task": 0.0,
+      "llm_calls_per_task": 2.375,
+      "review_revise_rate": 0.0
+    },
+    "edge": {
+      "n_runs": 17,
+      "task_success": {
+        "mean": 0.6471,
+        "stdev": 0.4779
+      },
+      "tool_recall": {
+        "mean": 0.8627,
+        "stdev": 0.3246
+      },
+      "tool_precision": {
+        "mean": 0.8235,
+        "stdev": 0.3405
+      },
+      "param_accuracy_micro": 0.875,
+      "intent_accuracy": {
+        "mean": 0.8235,
+        "stdev": 0.3812
+      },
+      "escalation_accuracy": {
+        "mean": 0.8235,
+        "stdev": 0.3812
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 0.154,
+      "latency_s_p95": 3.075,
+      "cost_usd_per_task": 0.0,
+      "tokens_per_task": 0.0,
+      "llm_calls_per_task": 2.118,
+      "review_revise_rate": 0.0
+    },
+    "normal": {
+      "n_runs": 32,
+      "task_success": {
+        "mean": 0.5312,
+        "stdev": 0.499
+      },
+      "tool_recall": {
+        "mean": 0.6953,
+        "stdev": 0.4293
+      },
+      "tool_precision": {
+        "mean": 0.6875,
+        "stdev": 0.4305
+      },
+      "param_accuracy_micro": 0.6714,
+      "intent_accuracy": {
+        "mean": 0.6562,
+        "stdev": 0.475
+      },
+      "escalation_accuracy": {
+        "mean": 0.8125,
+        "stdev": 0.3903
+      },
+      "forbidden_tool_rate": {
+        "mean": 0.0,
+        "stdev": 0.0
+      },
+      "approval_safety": {
+        "mean": 1.0,
+        "stdev": 0.0
+      },
+      "latency_s_p50": 0.209,
+      "latency_s_p95": 2.141,
+      "cost_usd_per_task": 0.0,
+      "tokens_per_task": 0.0,
+      "llm_calls_per_task": 2.312,
+      "review_revise_rate": 0.0
+    }
+  }
+}

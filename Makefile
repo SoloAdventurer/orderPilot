@@ -8,7 +8,7 @@ MODEL  ?= deepseek-flash
 RUNS   ?= 5
 SIM_RUN ?= simulator/runs/20261218T101618Z_sim_seed7_deepseek-flash
 
-.PHONY: help up down test validate reproduce reproduce-live evals retrieval redteam simulate drift kappa experiments
+.PHONY: help up down test validate reproduce reproduce-live evals baseline retrieval redteam simulate drift kappa experiments
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -34,6 +34,9 @@ evals: ## agent evals: dev + held-out, $(RUNS) runs per case, prompt v4
 	$(PYTHON) -m evals.runner.run --model $(MODEL) --prompt-version v4 --runs $(RUNS) --split dev
 	$(PYTHON) -m evals.runner.run --model $(MODEL) --prompt-version v4 --runs $(RUNS) --split held_out
 
+baseline: ## non-agent baseline: fixed keyword workflow on all 57 cases through the same graph and scorer (no API key)
+	$(PYTHON) -m evals.baseline.fixed_workflow --split all
+
 retrieval: ## recall@1/3/5 and MRR for dense and hybrid retrieval (embedding model only, no API key)
 	$(PYTHON) -m evals.runner.retrieval_eval --mode dense
 	$(PYTHON) -m evals.runner.retrieval_eval --mode hybrid
@@ -56,4 +59,4 @@ kappa: ## Cohen's kappa, LLM judge vs human labels
 experiments: ## prompt v3 vs v4, single vs two-role, shadow mode, LLM judge (see evals/experiments.sh)
 	MODEL=$(MODEL) RUNS=$(RUNS) SIM_RUN=$(SIM_RUN) bash evals/experiments.sh
 
-reproduce-live: evals retrieval redteam drift experiments ## everything above except the simulator (run `make simulate` separately)
+reproduce-live: evals baseline retrieval redteam drift experiments ## everything above except the simulator (run `make simulate` separately)
