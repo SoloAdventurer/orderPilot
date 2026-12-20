@@ -8,7 +8,7 @@ MODEL  ?= deepseek-flash
 RUNS   ?= 5
 SIM_RUN ?= simulator/runs/20261218T101618Z_sim_seed7_deepseek-flash
 
-.PHONY: help up down test validate reproduce reproduce-live evals baseline retrieval redteam simulate drift kappa experiments
+.PHONY: help up down test validate report reproduce reproduce-live evals baseline retrieval redteam simulate drift kappa experiments
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -27,6 +27,9 @@ validate: ## schema-check every eval case and the held-out split
 
 reproduce: validate ## recompute every saved summary from its raw data and diff against the saved numbers
 	$(PYTHON) -m evals.reproduce
+
+report: ## render reports/OrderPilot_Final_Report.md to PDF (needs pandoc and Chrome or Edge)
+	$(PYTHON) reports/build_report.py
 
 # ---- live re-runs (cost money, take time, write new timestamped folders under evals/results/) ----
 
