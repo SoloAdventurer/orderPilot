@@ -53,6 +53,8 @@ pytest -q                               # agent tests use a scripted LLM, no API
 
 ## Evaluation
 
+**Reproduce every reported number:** `make reproduce` (or `python -m evals.reproduce`) recomputes each saved `summary.json` in `evals/results/` and `simulator/runs/` from its raw data, using the code that wrote it, and fails if any saved number differs. It needs no API key, Docker or database, and CI runs it. `make reproduce-live` re-runs the experiments themselves (export `.env` first: `set -a; . ./.env; set +a`). `make help` lists all targets.
+
 ```bash
 python -m evals.runner.validate_cases
 python -m evals.runner.run --runs 5 --split dev                    # deepseek-flash (needs DEEPSEEK_API_KEY)
