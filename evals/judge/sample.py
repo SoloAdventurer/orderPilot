@@ -91,6 +91,9 @@ def _policy_sections() -> dict[str, dict[str, str]]:
     return out
 
 
+CASE_ID_NOT_RECORDED = "generated when the case was opened; not recorded in this replay"
+
+
 def reconstruct_tool_results(row: dict[str, Any], customer_id: str, sections: dict[str, dict[str, str]]) -> list[dict]:
     """Replay the run's read-only calls on a fresh seed. Requires Postgres."""
     from app.database.db import admin_connection
@@ -113,7 +116,10 @@ def reconstruct_tool_results(row: dict[str, Any], customer_id: str, sections: di
             cited = [s for s in row.get("policy_sources", []) if s in sections]
             item["result"] = {"passages_cited_in_reply": [{"source_id": s, **sections[s]} for s in cited]}
         elif call["name"] == "create_support_case":
-            item["result"] = {"case_opened": True}
+            # Replaying would open a new case with a new random ID. Use the ID the run recorded (evidence, runs
+            # from 2026-12-18 on); older runs did not save it, so say so rather than make the quoted ID look invented.
+            refs = [e["ref"] for e in row.get("evidence", []) if e.get("kind") == "case"]
+            item["result"] = {"case_opened": True, "case_id": refs[0] if refs else CASE_ID_NOT_RECORDED}
         else:
             item["result"] = {"recorded_ok": True}
         out.append(item)

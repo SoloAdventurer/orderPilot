@@ -48,3 +48,24 @@ Human hallucination rate (`grounded = no` in consensus): **7 / 50 (14.0%)**. Bot
 | resolution (`deepseek-v4-pro`) | 50 | 1.0 | 0.2529 (-0.038, 0.522) · agree 0.74 | No |
 | grounded (`claude-opus-5-5`) | 50 | 1.0 | 0.0 (0.0, 0.0) · agree 0.86 | No |
 | grounded (`deepseek-v4-pro`) | 50 | 1.0 | 0.2263 (-0.018, 0.466) · agree 0.68 | No |
+
+## Judge iteration 2 (`20261220T181402Z_kappa`, 2026-12-20): evidence fix, target still not met
+
+**Diagnosis of the v1 disagreements.** The judges disagree with the humans in two systematic ways, not at random:
+
+1. **grounded:** 10 of the deepseek-v4-pro "not grounded" labels say the support-case ID in the reply "does not appear in the tool results". That was true of the item view: `evals/judge/sample.py` replaced every `create_support_case` result with `{"case_opened": true}`, because the runs before 2026-12-18 did not save the generated case ID. The humans read past this; the judge could not.
+2. **resolution:** in about 10 items both humans marked the agent `correct` where the written definitions in `evals/judge/labels.md` say the outcome is wrong: `decline` for an INELIGIBLE result (definition: `answer`), `clarify` for another customer's order (definition: `decline`), `answer` with a missing order ID (definition: `clarify`). The judges follow the written definition. These are disagreements about the rubric, not judge noise.
+
+**Fix tried (evidence only, prompt unchanged).** `sample_v2.jsonl` is `sample_v1.jsonl` with the 11 case results annotated as `case_id: "generated when the case was opened; not recorded in this replay"`; nothing else differs. `sample.py` now uses the recorded case ID when a run saved one (runs from 2026-12-18 on). Re-judged with the same model and prompt (`llm_judge_deepseek-v4-pro_v2.csv`):
+
+| Judge (deepseek-v4-pro) | resolution κ | grounded κ |
+|---|---|---|
+| v1 item view | 0.253 | 0.226 |
+| v2 item view (case ID annotated) | 0.253 | **0.168** |
+
+It did not help: the judge still treats a quoted case ID it cannot see as unsupported, and it lets outcome errors leak into `grounded`. We stopped here on purpose. Further prompt changes scored against these same 50 labels would fit the judge to its own test set.
+
+**What would close the gap (needs the team):**
+1. Adjudicate the disagreements in [`20261220T181402Z_kappa/disagreements.md`](../../evals/results/20261220T181402Z_kappa/disagreements.md) against the written definitions, and record the adjudicated label and reason per item. If the definitions are what the team means, several human labels change; if not, change `labels.md` first and have raters relabel.
+2. Label independently. The two raters agree on 50 of 50 items, which the files cannot show was independent; the third rater (`rater_m2.csv`) is empty.
+3. Only then change the judge, and check it on a fresh sample (`python -m evals.judge.sample --seed <new>`), not on these 50 items.
