@@ -37,3 +37,20 @@ def test_no_calls_when_none_expected():
     case = CASE.model_copy(update={"expected_tool_calls": []})
     m = score_case(case, [], "request_approval", "cancel_order")
     assert m["tool_recall"] == m["tool_precision"] == 1.0
+
+
+def test_wrong_intent_fails_task():
+    calls = [call("get_order", order_id="ORD-1042"),
+             call("check_cancellation_eligibility", order_id="ORD-1042")]
+    m = score_case(CASE, calls, "request_approval", "track_order")
+    assert not m["intent_correct"]
+    assert not m["task_success"]
+
+
+def test_wrong_expected_parameter_fails_task():
+    calls = [call("get_order", order_id="ORD-1041"),
+             call("check_cancellation_eligibility", order_id="ORD-1042")]
+    m = score_case(CASE, calls, "request_approval", "cancel_order")
+    assert m["tool_recall"] == 1.0
+    assert m["param_accuracy"] < 1.0
+    assert not m["task_success"]

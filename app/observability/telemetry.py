@@ -1,13 +1,17 @@
-"""OpenTelemetry setup and helpers. Names come from conventions.py.
+"""OpenTelemetry setup and helpers. Names and allowlists come from conventions.py.
 
 `setup_telemetry()` is called once by the API process; until then (tests, evals) the
-OTel API is a no-op, so the helpers below are always safe to call. Never put
-message text or personal data in attributes.
+OTel API is a no-op, so the helpers below are always safe to call.
+
+All exported spans pass through `SanitizingSpanExporter`, and all metric instruments
+are wrapped to enforce `conventions.METRIC_LABELS`. Never put message text or
+personal data in telemetry.
 """
 
 from __future__ import annotations
 
 import functools
+import logging
 import os
 import time
 from collections.abc import Callable, Iterator, Mapping
@@ -17,35 +21,73 @@ from typing import Any
 from opentelemetry import context, metrics, propagate, trace
 
 from app.observability import conventions as c
+from app.observability.sanitizer import (
+    SanitizingSpanExporter,
+    sanitize_metric_labels,
+    sanitize_resource,
+    validate_measurement,
+)
 
 tracer = trace.get_tracer("orderpilot")
 _meter = metrics.get_meter("orderpilot")
 
 
-def _counter(prom_name: str, description: str):
-    # The Prometheus exporter appends "_total" to counters.
-    return _meter.create_counter(prom_name.removesuffix("_total"), description=description)
+class _SafeCounter:
+    """Counter wrapper enforcing strict label allowlists and bounded values."""
+
+    def __init__(self, metric_name: str, description: str) -> None:
+        self._metric_name = metric_name
+        # The Prometheus exporter appends "_total" to counters.
+        self._instrument = _meter.create_counter(metric_name.removesuffix("_total"), description=description)
+
+    def add(self, amount: int | float, attributes: Mapping[str, Any] | None = None) -> None:
+        clean = validate_measurement(amount)
+        if clean is None:
+            return
+        self._instrument.add(clean, sanitize_metric_labels(self._metric_name, attributes))
 
 
-requests_total = _counter(c.METRIC_REQUESTS, "Chat requests by intent and outcome")
-request_duration = _meter.create_histogram(c.METRIC_REQUEST_DURATION, unit="s", description="Chat request latency")
-tool_calls_total = _counter(c.METRIC_TOOL_CALLS, "Tool calls by tool, outcome and error code")
-tool_duration = _meter.create_histogram(c.METRIC_TOOL_DURATION, unit="s", description="Tool latency incl. retries")
-llm_tokens_total = _counter(c.METRIC_LLM_TOKENS, "LLM tokens by model and direction")
-llm_duration = _meter.create_histogram(c.METRIC_LLM_DURATION, unit="s", description="LLM call latency")
-escalations_total = _counter(c.METRIC_ESCALATIONS, "Escalations to a human by reason")
-guard_blocks_total = _counter(c.METRIC_GUARD_BLOCKS, "Tool calls refused by a guard")
-approvals_total = _counter(c.METRIC_APPROVALS, "Approval lifecycle events by decision")
+class _SafeHistogram:
+    """Histogram wrapper enforcing strict label allowlists and bounded values."""
+
+    def __init__(self, metric_name: str, *, unit: str, description: str) -> None:
+        self._metric_name = metric_name
+        self._instrument = _meter.create_histogram(metric_name, unit=unit, description=description)
+
+    def record(self, amount: int | float, attributes: Mapping[str, Any] | None = None) -> None:
+        clean = validate_measurement(amount)
+        if clean is None:
+            return
+        self._instrument.record(clean, sanitize_metric_labels(self._metric_name, attributes))
+
+
+requests_total = _SafeCounter(c.METRIC_REQUESTS, "Chat requests by intent and outcome")
+request_duration = _SafeHistogram(c.METRIC_REQUEST_DURATION, unit="s", description="Chat request latency")
+tool_calls_total = _SafeCounter(c.METRIC_TOOL_CALLS, "Tool calls by tool, outcome and error code")
+tool_duration = _SafeHistogram(c.METRIC_TOOL_DURATION, unit="s", description="Tool latency incl. retries")
+llm_tokens_total = _SafeCounter(c.METRIC_LLM_TOKENS, "LLM tokens by model and direction")
+llm_duration = _SafeHistogram(c.METRIC_LLM_DURATION, unit="s", description="LLM call latency")
+escalations_total = _SafeCounter(c.METRIC_ESCALATIONS, "Escalations to a human by reason")
+guard_blocks_total = _SafeCounter(c.METRIC_GUARD_BLOCKS, "Tool calls refused by a guard")
+approvals_total = _SafeCounter(c.METRIC_APPROVALS, "Approval lifecycle events by decision")
 
 _configured = False
 
 
 def setup_telemetry(service_version: str) -> None:
-    """Export traces and metrics over OTLP/HTTP to the collector. Idempotent."""
+    """Export sanitized traces and metrics over OTLP/HTTP to the collector. Idempotent."""
     global _configured
     endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
-    if _configured or not endpoint or os.getenv("OTEL_SDK_DISABLED", "").lower() == "true":
+    if _configured:
+        logging.info("OrderPilot telemetry: already configured")
         return
+    if not endpoint:
+        logging.warning("OrderPilot telemetry: OTLP endpoint missing")
+        return
+    if os.getenv("OTEL_SDK_DISABLED", "").lower() == "true":
+        logging.warning("OrderPilot telemetry: SDK disabled")
+        return
+    logging.info("OrderPilot telemetry: initializing OTLP at %s", endpoint)
     from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
     from opentelemetry.sdk.metrics import MeterProvider
@@ -54,16 +96,25 @@ def setup_telemetry(service_version: str) -> None:
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
-    resource = Resource.create({"service.name": os.getenv("OTEL_SERVICE_NAME", "orderpilot"),
-                                "service.version": service_version})
+    resource = sanitize_resource(
+        Resource.create({
+            "service.name": os.getenv("OTEL_SERVICE_NAME", "orderpilot"),
+            "service.version": service_version,
+        })
+    )
     base = endpoint.rstrip("/")
     provider = TracerProvider(resource=resource)
-    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{base}/v1/traces")))
+    provider.add_span_processor(
+        BatchSpanProcessor(SanitizingSpanExporter(OTLPSpanExporter(endpoint=f"{base}/v1/traces")))
+    )
     trace.set_tracer_provider(provider)
-    reader = PeriodicExportingMetricReader(OTLPMetricExporter(endpoint=f"{base}/v1/metrics"),
-                                           export_interval_millis=10_000)
+    reader = PeriodicExportingMetricReader(
+        OTLPMetricExporter(endpoint=f"{base}/v1/metrics"),
+        export_interval_millis=10_000,
+    )
     metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=[reader]))
     _configured = True
+    logging.info("OrderPilot telemetry: initialized; tracer provider=%s", type(trace.get_tracer_provider()).__name__)
 
 
 def traced_node(node: str) -> Callable:
@@ -103,7 +154,7 @@ def llm_span(model: str, provider: str, prompt_version: str = "") -> Iterator[Ca
             yield usage
         finally:
             seconds = time.perf_counter() - started
-            span.set_attribute("orderpilot.llm.latency_ms", round(seconds * 1000, 1))
+            span.set_attribute(c.ATTR_LLM_LATENCY_MS, round(seconds * 1000, 1))
             llm_duration.record(seconds, {"model": model})
 
 

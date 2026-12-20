@@ -30,7 +30,7 @@ from app.agent.interface import TurnInput
 from app.agent.llm import cost_usd
 from app.agent.runtime import run_turn
 from app.config import get_settings
-from app.database.db import connection, init_schema
+from app.database.db import admin_connection, ensure_runtime_role, init_schema
 from app.database.seed import seed
 from app.tools import executor
 from app.tools.faults import faulty
@@ -68,7 +68,7 @@ def injected_faults(faults: list[Fault]):
 
 
 def run_case(case: EvalCase, model: str, prompt_version: str, architecture: str = "single") -> dict[str, Any]:
-    with connection() as conn:
+    with admin_connection() as conn:
         seed(conn, reset=True)
     history: list[dict[str, str]] = []
     calls: list[dict[str, Any]] = []
@@ -197,6 +197,7 @@ def main() -> None:
     (out / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
 
     init_schema()
+    ensure_runtime_role()
     rows = []
     with (out / "raw.jsonl").open("w", encoding="utf-8") as raw:
         for case in cases:

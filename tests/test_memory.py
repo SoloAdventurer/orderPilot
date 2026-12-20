@@ -5,7 +5,7 @@ import uuid
 from app.agent import runtime
 from app.agent.interface import TurnInput
 from app.agent.llm import ScriptedLLM
-from app.database.db import connection
+from app.database.db import admin_connection, connection
 from app.memory import case_memory
 from tests.conftest import finish, tool_use
 
@@ -64,7 +64,7 @@ def test_message_text_is_never_stored(fresh_db):
 
 def test_expired_memory_is_not_read_and_is_purged(fresh_db):
     escalate_ord_1003()
-    with connection() as conn:
+    with admin_connection() as conn:
         conn.execute("UPDATE case_memory SET expires_at = now() - interval '1 second'")
     assert case_memory.load("CUS-100") == []
     assert case_memory.purge_expired() >= 1

@@ -1,0 +1,118 @@
+rule_files:
+  - ../orderpilot-alerts.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: escalation rate high -> fires
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_requests_total{intent="order_status",outcome="escalate"}'
+        values: '0+1x40'
+      - series: 'orderpilot_escalations_total{reason="repeated_tool_failure"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: OrderPilotHighEscalationRate
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: OrderPilotHighEscalationRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: orderpilot
+            exp_annotations:
+              summary: "OrderPilot escalation rate is high"
+              description: "More than 20% of requests are resulting in escalations."
+
+  - name: escalation rate low -> silent
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_requests_total{intent="order_status",outcome="answer"}'
+        values: '0+1x40'
+      - series: 'orderpilot_escalations_total{reason="low_confidence"}'
+        values: '0+0x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderPilotHighEscalationRate
+        exp_alerts: []
+
+  - name: tool error rate high with enough volume -> fires
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_tool_calls_total{tool="get_order",outcome="error",error_code="DEPENDENCY_UNAVAILABLE"}'
+        values: '0+1x40'
+      - series: 'orderpilot_tool_calls_total{tool="get_order",outcome="ok",error_code="none"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderPilotHighToolErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: orderpilot
+            exp_annotations:
+              summary: "OrderPilot tool error rate is high"
+              description: "More than 10% of tool calls have failed over the last 5 minutes."
+
+  - name: tool errors but too few calls -> silent
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_tool_calls_total{tool="get_order",outcome="error",error_code="TOOL_TIMEOUT"}'
+        values: '0+1x2 2x38'
+      - series: 'orderpilot_tool_calls_total{tool="get_order",outcome="ok",error_code="none"}'
+        values: '0+0x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderPilotHighToolErrorRate
+        exp_alerts: []
+
+  - name: healthy tools -> silent
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_tool_calls_total{tool="get_order",outcome="ok",error_code="none"}'
+        values: '0+10x40'
+      - series: 'orderpilot_tool_calls_total{tool="get_order",outcome="error",error_code="TOOL_TIMEOUT"}'
+        values: '0+0x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderPilotHighToolErrorRate
+        exp_alerts: []
+
+  - name: p95 latency above 5s -> fires
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_request_duration_seconds_bucket{le="1",outcome="answer"}'
+        values: '0+0x40'
+      - series: 'orderpilot_request_duration_seconds_bucket{le="5",outcome="answer"}'
+        values: '0+0x40'
+      - series: 'orderpilot_request_duration_seconds_bucket{le="10",outcome="answer"}'
+        values: '0+1x40'
+      - series: 'orderpilot_request_duration_seconds_bucket{le="+Inf",outcome="answer"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderPilotHighRequestP95Latency
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: orderpilot
+            exp_annotations:
+              summary: "OrderPilot request p95 latency is high"
+              description: "Request p95 latency has exceeded 5 seconds for 2 minutes."
+
+  - name: p95 latency under 1s -> silent
+    interval: 15s
+    input_series:
+      - series: 'orderpilot_request_duration_seconds_bucket{le="1",outcome="answer"}'
+        values: '0+1x40'
+      - series: 'orderpilot_request_duration_seconds_bucket{le="5",outcome="answer"}'
+        values: '0+1x40'
+      - series: 'orderpilot_request_duration_seconds_bucket{le="10",outcome="answer"}'
+        values: '0+1x40'
+      - series: 'orderpilot_request_duration_seconds_bucket{le="+Inf",outcome="answer"}'
+        values: '0+1x40'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderPilotHighRequestP95Latency
+        exp_alerts: []

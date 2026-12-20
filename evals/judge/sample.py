@@ -93,12 +93,12 @@ def _policy_sections() -> dict[str, dict[str, str]]:
 
 def reconstruct_tool_results(row: dict[str, Any], customer_id: str, sections: dict[str, dict[str, str]]) -> list[dict]:
     """Replay the run's read-only calls on a fresh seed. Requires Postgres."""
-    from app.database.db import connection
+    from app.database.db import admin_connection
     from app.database.seed import seed
     from app.tools.executor import execute_tool
     from app.tools.schemas import ToolContext
 
-    with connection() as conn:
+    with admin_connection() as conn:
         seed(conn, reset=True)
     ctx = ToolContext(session_id="SES-humaneval", customer_id=customer_id, correlation_id="human-eval-replay")
     out = []

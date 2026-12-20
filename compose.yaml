@@ -6,20 +6,32 @@
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-orderpilot}
       POSTGRES_USER: ${POSTGRES_USER:-orderpilot}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orderpilot-local-only}
     ports:
-      - "127.0.0.1:15432:5432"  # host access for evals/tests
+      - "127.0.0.1:15432:5432" # host access for evals/tests
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  db-init:
+    build: .
+    command: [ "python", "-m", "app.database.db" ]
+    restart: "no"
+    environment:
+      ADMIN_DATABASE_URL: postgresql://${POSTGRES_USER:-orderpilot}:${POSTGRES_PASSWORD:-orderpilot-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+      APP_DB_USER: ${APP_DB_USER:-orderpilot_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-orderpilot-app-local-only}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   app:
     build: .
@@ -27,18 +39,25 @@ services:
       - path: .env
         required: false
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-orderpilot}:${POSTGRES_PASSWORD:-orderpilot-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+      DATABASE_URL: postgresql://${APP_DB_USER:-orderpilot_app}:${APP_DB_PASSWORD:-orderpilot-app-local-only}@postgres:5432/${POSTGRES_DB:-orderpilot}
+      # Explicitly clear admin/bootstrap vars so env_file (.env) cannot leak them into runtime.
+      ADMIN_DATABASE_URL: ""
+      POSTGRES_USER: ""
+      POSTGRES_PASSWORD: ""
+      APP_DB_PASSWORD: ""
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
-      GUARDS_ENABLED: ${GUARDS_ENABLED:-true}  # GUARDS_ENABLED=false docker compose up -d app  (red-team baseline)
+      GUARDS_ENABLED: ${GUARDS_ENABLED:-true} # GUARDS_ENABLED=false docker compose up -d app  (red-team baseline)
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
       otel-collector:
         condition: service_started
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" ]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -46,25 +65,25 @@ services:
   # ---------------- observability (M3) ----------------
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.115.1
-    command: ["--config=/etc/otelcol/config.yaml"]
+    command: [ "--config=/etc/otelcol/config.yaml" ]
     volumes:
       - ./observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
     ports:
-      - "127.0.0.1:4317:4317"  # OTLP gRPC (host-run evals/simulator)
-      - "127.0.0.1:4318:4318"  # OTLP HTTP
-    depends_on: [tempo, loki]
+      - "127.0.0.1:4317:4317" # OTLP gRPC (host-run evals/simulator)
+      - "127.0.0.1:4318:4318" # OTLP HTTP
+    depends_on: [ tempo, loki ]
 
   tempo:
     image: grafana/tempo:2.6.1
-    user: "0"  # local volume permissions; demo only
-    command: ["-config.file=/etc/tempo.yaml"]
+    user: "0" # local volume permissions; demo only
+    command: [ "-config.file=/etc/tempo.yaml" ]
     volumes:
       - ./observability/tempo.yaml:/etc/tempo.yaml:ro
       - tempodata:/var/tempo
 
   loki:
     image: grafana/loki:3.3.2
-    command: ["-config.file=/etc/loki/local-config.yaml"]
+    command: [ "-config.file=/etc/loki/local-config.yaml" ]
 
   prometheus:
     image: prom/prometheus:v2.55.1
@@ -73,6 +92,7 @@ services:
       - --web.enable-lifecycle
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts:/etc/prometheus/alerts:ro
     ports:
       - "127.0.0.1:9090:9090"
 
@@ -87,7 +107,7 @@ services:
       - ./dashboards:/var/lib/grafana/dashboards:ro
     ports:
       - "127.0.0.1:3000:3000"
-    depends_on: [prometheus, tempo, loki]
+    depends_on: [ prometheus, tempo, loki ]
 
 volumes:
   pgdata:

@@ -76,7 +76,7 @@ ALTER TABLE approvals ADD COLUMN IF NOT EXISTS thread_id TEXT;
 ALTER TABLE approvals ADD COLUMN IF NOT EXISTS executed_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS approvals_session_idx ON approvals(session_id, decision);
 
--- Append-only: the app role gets INSERT/SELECT only (enforced on Day 4 with DB roles).
+-- Append-only: the app role gets INSERT/SELECT only, and triggers block mutation/truncation for all roles.
 CREATE TABLE IF NOT EXISTS audit_events (
     event_id        BIGSERIAL PRIMARY KEY,
     occurred_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -89,6 +89,44 @@ CREATE TABLE IF NOT EXISTS audit_events (
     details         JSONB NOT NULL DEFAULT '{}'::jsonb
 );
 CREATE INDEX IF NOT EXISTS audit_correlation_idx ON audit_events(correlation_id);
+
+CREATE OR REPLACE FUNCTION prevent_audit_events_modification()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'audit_events is append-only; % is not allowed', TG_OP
+        USING ERRCODE = 'insufficient_privilege';
+END;
+$$;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_trigger
+        WHERE tgname = 'audit_events_no_update_delete'
+          AND tgrelid = 'audit_events'::regclass
+    ) THEN
+        CREATE TRIGGER audit_events_no_update_delete
+            BEFORE UPDATE OR DELETE ON audit_events
+            FOR EACH ROW
+            EXECUTE FUNCTION prevent_audit_events_modification();
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_trigger
+        WHERE tgname = 'audit_events_no_truncate'
+          AND tgrelid = 'audit_events'::regclass
+    ) THEN
+        CREATE TRIGGER audit_events_no_truncate
+            BEFORE TRUNCATE ON audit_events
+            FOR EACH STATEMENT
+            EXECUTE FUNCTION prevent_audit_events_modification();
+    END IF;
+END;
+$$;
 
 CREATE TABLE IF NOT EXISTS sessions (
     session_id   TEXT PRIMARY KEY,

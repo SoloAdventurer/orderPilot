@@ -102,10 +102,10 @@ class Oracle:
     def __init__(self, use_db: bool):
         self.use_db = use_db
         if use_db:
-            from app.database.db import connection
+            from app.database.db import admin_connection
             from app.database.seed import seed
 
-            with connection() as conn:
+            with admin_connection() as conn:
                 seed(conn, reset=True)
 
     def call(self, tool: str, args: dict[str, Any], customer_id: str) -> tuple[bool, dict[str, Any] | str | None]:

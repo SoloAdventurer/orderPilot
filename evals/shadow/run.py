@@ -117,10 +117,10 @@ def shadow_sandbox(gateway=None):
 
 
 def _reseed() -> None:
-    from app.database.db import connection
+    from app.database.db import admin_connection
     from app.database.seed import seed
 
-    with connection() as conn:
+    with admin_connection() as conn:
         seed(conn, reset=True)
 
 
@@ -330,9 +330,10 @@ def main() -> None:
     p.add_argument("--no-reseed", action="store_true")
     args = p.parse_args()
 
-    from app.database.db import init_schema
+    from app.database.db import ensure_runtime_role, init_schema
 
     init_schema()
+    ensure_runtime_role()
     if args.sim_run:
         source = Path(args.sim_run)
         units = from_simulator(source, set(args.phases), args.limit, not args.include_faulted)
