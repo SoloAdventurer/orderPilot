@@ -48,6 +48,8 @@ def load_or_create_session(session_id: str | None, customer_id: str) -> tuple[st
 
 
 def append_history(session_id: str, history: list[dict[str, str]], user: str, assistant: str) -> None:
+    # Postgres JSONB rejects U+0000; the request schema already refuses it, this covers model output.
+    user, assistant = user.replace("\x00", ""), assistant.replace("\x00", "")
     turns = history + [{"role": "user", "content": user}, {"role": "assistant", "content": assistant}]
     with connection() as conn:
         conn.execute(

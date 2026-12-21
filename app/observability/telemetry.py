@@ -22,6 +22,7 @@ from opentelemetry import context, metrics, propagate, trace
 
 from app.observability import conventions as c
 from app.observability.sanitizer import (
+    SanitizingLogProcessor,
     SanitizingSpanExporter,
     sanitize_metric_labels,
     sanitize_resource,
@@ -75,7 +76,7 @@ _configured = False
 
 
 def setup_telemetry(service_version: str) -> None:
-    """Export sanitized traces and metrics over OTLP/HTTP to the collector. Idempotent."""
+    """Export sanitized traces, metrics and logs over OTLP/HTTP to the collector. Idempotent."""
     global _configured
     endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
     if _configured:
@@ -113,8 +114,28 @@ def setup_telemetry(service_version: str) -> None:
         export_interval_millis=10_000,
     )
     metrics.set_meter_provider(MeterProvider(resource=resource, metric_readers=[reader]))
+    _setup_logs(resource, base)
     _configured = True
     logging.info("OrderPilot telemetry: initialized; tracer provider=%s", type(trace.get_tracer_provider()).__name__)
+
+
+def _setup_logs(resource: Any, base: str) -> None:
+    """Ship Python logs (INFO and up) to Loki through the collector. Records emitted inside a span
+    carry its trace and span IDs, so Grafana links a log line to its trace in Tempo."""
+    from opentelemetry._logs import set_logger_provider
+    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
+    provider = LoggerProvider(resource=resource)
+    provider.add_log_record_processor(
+        SanitizingLogProcessor(BatchLogRecordProcessor(OTLPLogExporter(endpoint=f"{base}/v1/logs")))
+    )
+    set_logger_provider(provider)
+    handler = LoggingHandler(level=logging.INFO, logger_provider=provider)
+    # The exporters' own warnings must not loop back into the pipeline they report on.
+    handler.addFilter(lambda record: not record.name.startswith(("opentelemetry", "urllib3")))
+    logging.getLogger().addHandler(handler)
 
 
 def traced_node(node: str) -> Callable:

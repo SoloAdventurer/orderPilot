@@ -48,7 +48,8 @@ _PHONE_FORMATTED_RE = re.compile(
 _ADDRESS_RE = re.compile(
     r"\b\d{1,6}\s+(?:[A-Za-z0-9.'-]+\s+){1,4}"
     r"(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|"
-    r"Way|Parkway|Pkwy|Square|Sq|Place|Pl|Circle|Cir)\.?"
+    r"Way|Parkway|Pkwy|Square|Sq|Place|Pl|Circle|Cir|Terrace|Ter|Highway|Hwy|Crescent|Cres|Close|Trail|Trl|"
+    r"Alley|Row|Plaza)\.?"
     r"(?:\s*,?\s*(?:Apt|Apartment|Suite|Ste|Unit|#)\s*[A-Za-z0-9-]+)?\b",
     re.IGNORECASE,
 )
@@ -347,6 +348,39 @@ class SanitizingSpanExporter(SpanExporter):
     def export(self, spans: Sequence[ReadableSpan]) -> SpanExportResult:
         sanitized = [sanitize_span(span) for span in spans]
         return self._wrapped.export(sanitized)
+
+    def shutdown(self) -> None:
+        self._wrapped.shutdown()
+
+    def force_flush(self, timeout_millis: int = 30000) -> bool:
+        return self._wrapped.force_flush(timeout_millis)
+
+
+# Log records keep only these attributes (where in the code, and which exception type); message
+# bodies and exception text are PII-redacted and length-capped.
+LOG_ATTRIBUTE_ALLOWLIST = frozenset({"code.function.name", "code.line.number", "code.file.path", "exception.type"})
+LOG_REDACTED_ATTRIBUTES = frozenset({"exception.message", "exception.stacktrace"})
+MAX_LOG_BODY_LEN = 2000
+
+
+class SanitizingLogProcessor:
+    """Wrap a LogRecordProcessor so every log record is redacted before it is exported."""
+
+    def __init__(self, wrapped: Any) -> None:
+        self._wrapped = wrapped
+
+    def on_emit(self, log_record: Any) -> None:
+        record = log_record.log_record
+        if record.body is not None:
+            record.body = redact_pii(str(record.body))[:MAX_LOG_BODY_LEN]
+        attrs = dict(record.attributes or {})
+        record.attributes.clear()
+        for key, value in attrs.items():
+            if key in LOG_ATTRIBUTE_ALLOWLIST:
+                record.attributes[key] = value
+            elif key in LOG_REDACTED_ATTRIBUTES and isinstance(value, str):
+                record.attributes[key] = redact_pii(value)[:MAX_LOG_BODY_LEN]
+        self._wrapped.on_emit(log_record)
 
     def shutdown(self) -> None:
         self._wrapped.shutdown()

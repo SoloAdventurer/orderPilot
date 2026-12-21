@@ -1,0 +1,51 @@
+[
+  {
+    "sample": "evals/human_eval/v3/sample_v3.jsonl",
+    "judge": "evals/human_eval/v3/labels/llm_judge_deepseek-v4-pro.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.7887,
+      "ci95": [
+        0.502,
+        1.0
+      ],
+      "n": 50,
+      "agreement": 0.94,
+      "reference_failures": 10,
+      "judge_failures": 7
+    },
+    "vs_task_success": {
+      "kappa": 0.3925,
+      "ci95": [
+        0.173,
+        0.636
+      ],
+      "n": 50,
+      "agreement": 0.74,
+      "reference_failures": 20,
+      "judge_failures": 7
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-012",
+        "case_id": "TRACK-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-036",
+        "case_id": "CANCEL-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-046",
+        "case_id": "CANCEL-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  }
+]

@@ -150,10 +150,11 @@ def build_items(picked: list[dict[str, Any]], *, replay: bool = True) -> list[di
     return items
 
 
-def write_packet(items: list[dict[str, Any]], path: Path) -> None:
-    lines = ["# OrderPilot human evaluation packet (sample v1)", "",
+def write_packet(items: list[dict[str, Any]], path: Path, version: str = "v1") -> None:
+    labels = (path.parent / "labels").relative_to(ROOT.parent).as_posix()
+    lines = [f"# OrderPilot human evaluation packet (sample {version})", "",
              f"{len(items)} items. Label definitions: `evals/judge/labels.md`. Write labels in your own "
-             "`evals/human_eval/labels/<name>.csv`. Model, prompt and automatic scores are hidden on purpose.", ""]
+             f"`{labels}/<name>.csv`. Model, prompt and automatic scores are hidden on purpose.", ""]
     for it in items:
         lines += [f"## {it['item_id']} ({it['scenario']})", "",
                   f"**Signed-in customer:** {it['customer_id']}", "", "**Customer:**"]
@@ -204,7 +205,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     sample_path = out / f"sample_{args.version}.jsonl"
     sample_path.write_text("".join(json.dumps(it, default=str) + "\n" for it in items), encoding="utf-8")
-    write_packet(items, out / "packet.md")
+    write_packet(items, out.resolve() / "packet.md", args.version)
     write_sheets(items, args.raters, out / "labels")
     fails = sum(1 for it in items if not it["key"]["auto_task_success"])
     print(f"{len(items)} items ({fails} automatic failures, {len({it['case_id'] for it in items})} cases) "

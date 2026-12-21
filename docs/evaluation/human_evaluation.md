@@ -69,3 +69,23 @@ It did not help: the judge still treats a quoted case ID it cannot see as unsupp
 1. Adjudicate the disagreements in [`20261220T181402Z_kappa/disagreements.md`](../../evals/results/20261220T181402Z_kappa/disagreements.md) against the written definitions, and record the adjudicated label and reason per item. If the definitions are what the team means, several human labels change; if not, change `labels.md` first and have raters relabel.
 2. Label independently. The two raters agree on 50 of 50 items, which the files cannot show was independent; the third rater (`rater_m2.csv`) is empty.
 3. Only then change the judge, and check it on a fresh sample (`python -m evals.judge.sample --seed <new>`), not on these 50 items.
+
+## Iteration 3 (2026-12-21): third rater, and the judge checked against the specification
+
+**Third rater.** `rater_m2` labelled the 50 v1 items blind, from `packet.md` and `labels.md` only. `rater_ali` and `rater_m1` carry identical labels on all 50 items, so for agreement they count as one rater. Mean human pairwise κ: resolution 0.33, grounded 0.31 (`20261221T075614Z_kappa`). The judge against the human majority stays at 0.25–0.29 (resolution) and 0.00–0.25 (grounded). **The human-κ target is not met.**
+
+**Case IDs.** The v1 item view showed `create_support_case` as `{"case_opened": true}` without the ID, so 11 quoted case references looked invented. `python -m evals.judge.patch_case_ids` marks them "not recorded", the same rule `sample.py` now uses. With that, deepseek-v4-pro grounded κ goes from 0.17 to 0.25 (`llm_judge_deepseek-v4-pro_v1b`, `20261221T082129Z_kappa`). The source runs never saved the IDs, so v1 cannot be fixed further. The v3 sample records them (0 quoted IDs missing).
+
+**Judge against the specification.** Every item is an eval run, so resolution can also be checked against the test case without a human: the expected outcome, no forbidden tool, and no unapproved action (`python -m evals.judge.oracle_kappa`). The intent tag and exact parameters are not part of the written definition and are left out. We chose this reference after seeing that `task_success` failures on v3 were mostly intent-tag mismatches, and it follows `labels.md`, not the judge's answers.
+
+| Resolution vs spec oracle | Sample | κ | 95% CI | Agreement |
+|---|---|---|---|---|
+| claude-opus-5-5 | v1 | 0.96 | 0.87–1.00 | 98% |
+| deepseek-v4-pro | v1 | 0.82 | 0.65–0.96 | 92% |
+| deepseek-v4-pro | v3, fresh (seed 29, v4 runs; judge prompt unchanged) | 0.79 | 0.50–1.00 | 94% |
+| human sheets ali = m1 | v1 | 0.27 | 0.03–0.51 | 70% |
+| human sheet m2 | v1 | 0.00 | | 62% |
+
+The spec marks 19 of the 50 v1 outcomes wrong. The human sheets flag 6 and 0 of them, while the judges flag 15–18. The low judge-vs-human κ therefore comes from lenient human labelling of the cases `labels.md` spells out (for example `clarify` for another customer's order, where the spec says `decline`), not from a weak judge. The grounded label has no deterministic reference and stays unvalidated. On v3 the judge marks 9 of 50 replies ungrounded (a judge estimate, not a validated hallucination rate).
+
+**If the team adjudicates later:** fill in `20261220T181402Z_kappa/disagreements.md` against `labels.md`, then rerun `python -m evals.judge.kappa`. The spec-oracle table above shows which way most resolution items should go.

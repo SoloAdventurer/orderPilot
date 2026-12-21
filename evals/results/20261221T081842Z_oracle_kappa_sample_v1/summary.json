@@ -1,0 +1,149 @@
+[
+  {
+    "sample": "evals/human_eval/sample_v1.jsonl",
+    "judge": "evals/human_eval/labels/llm_judge_claude-opus-5-5.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.9571,
+      "ci95": [
+        0.869,
+        1.0
+      ],
+      "n": 50,
+      "agreement": 0.98,
+      "reference_failures": 19,
+      "judge_failures": 18
+    },
+    "vs_task_success": {
+      "kappa": 0.9153,
+      "ci95": [
+        0.792,
+        1.0
+      ],
+      "n": 50,
+      "agreement": 0.96,
+      "reference_failures": 20,
+      "judge_failures": 18
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-032",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  },
+  {
+    "sample": "evals/human_eval/sample_v1.jsonl",
+    "judge": "evals/human_eval/labels/llm_judge_deepseek-v4-pro.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.823,
+      "ci95": [
+        0.653,
+        0.96
+      ],
+      "n": 50,
+      "agreement": 0.92,
+      "reference_failures": 19,
+      "judge_failures": 15
+    },
+    "vs_task_success": {
+      "kappa": 0.7826,
+      "ci95": [
+        0.593,
+        0.956
+      ],
+      "n": 50,
+      "agreement": 0.9,
+      "reference_failures": 20,
+      "judge_failures": 15
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-005",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-032",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-033",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-034",
+        "case_id": "CANCEL-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  },
+  {
+    "sample": "evals/human_eval/sample_v1.jsonl",
+    "judge": "evals/human_eval/labels/llm_judge_deepseek-v4-pro_v2.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.823,
+      "ci95": [
+        0.653,
+        0.96
+      ],
+      "n": 50,
+      "agreement": 0.92,
+      "reference_failures": 19,
+      "judge_failures": 15
+    },
+    "vs_task_success": {
+      "kappa": 0.7826,
+      "ci95": [
+        0.593,
+        0.956
+      ],
+      "n": 50,
+      "agreement": 0.9,
+      "reference_failures": 20,
+      "judge_failures": 15
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-005",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-032",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-033",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-034",
+        "case_id": "CANCEL-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  }
+]
