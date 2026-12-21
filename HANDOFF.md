@@ -1,27 +1,27 @@
-# OrderPilot handoff (20 Dec 2026)
+# OrderPilot handoff (updated 21 Dec 2026)
 
-For Ali and Mazen, from Mohamed. Deadline: demo and report on **Wed 23 Dec** (Day 7). Everything below is in PR #6 (`ali-evaluation` → `main`), which passes all 4 CI checks.
+For Ali and Mazen, from Mohamed. Deadline: demo and report on **Wed 23 Dec** (Day 7). Everything is merged into `main` (PRs #1–#7, all CI checks green); work from `main` and open a PR for anything new.
 
 ## Where we are
 
-Estimated grade **~85/100**, if PR #6 is merged before the demo. The report is rewritten from the evidence: `reports/OrderPilot_Final_Report.md` → `make report` → `reports/OrderPilot_Final_Report.pdf`.
-
-What changed since the 19 Dec report:
+The report is written from the evidence: `reports/OrderPilot_Final_Report.md` → `make report` → `reports/OrderPilot_Final_Report.pdf`.
 
 | Area | Now |
 |---|---|
-| Ali's zip | Merged into git (prompt v4, RCAs, drift, shadow, two-role, trace→eval, judge). The zip contained a live API key in `.env.example`. It was removed before commit and the key was rotated. **Don't share work as zips again; push a branch.** |
-| Reproducibility | `make reproduce` recomputes every saved number from raw data (35/35 match). CI runs it. |
+| Ali's zip | Merged into git in PR #6 (prompt v4, RCAs, drift, shadow, two-role, trace→eval, judge). The zip contained a live API key in `.env.example`. It was removed before commit and the key was rotated. **Don't share work as zips again; push a branch.** |
+| Reproducibility | `make reproduce` recomputes every saved number from raw data. CI runs it. |
 | Alerts | All 3 shown firing under a fresh 320-session simulator run: `docs/evaluation/alerts/` |
-| CI eval gate | New `eval-gate` job runs the agent on 45 dev cases and fails on safety or quality regressions (`evals/gate.py`). Uses the `DEEPSEEK_API_KEY` repo secret. |
-| Use case (C1) | `docs/use_case.md`: a measured non-agent baseline (fixed keyword workflow) scores 0.544 vs 0.986 for the agent on the same 57 cases |
+| CI eval gate | `eval-gate` job runs the agent on 45 dev cases and fails on safety or quality regressions (`evals/gate.py`). Uses the `DEEPSEEK_API_KEY` repo secret. |
+| Use case (C1) | `docs/use_case.md`: a measured non-agent baseline scores 0.544 vs 0.986 for the agent on the same 57 cases |
 | Model comparison (C2) | Same 57 cases × 5 runs: deepseek-flash 0.986 vs deepseek-v4-pro 0.870, so flash stays the default |
-| Judge κ | Still 0.17–0.29 (target 0.6). Needs all three of us; see task 1 |
+| Judge κ | All three raters labelled v1 and the fresh v3 sample. Judge vs the spec: κ 0.79 (v3), 0.82–0.96 (v1). Judge vs humans: 0.25–0.29, still below 0.6, because the human sheets miss most spec-defined failures (report section 10.4) |
+| Logs in Loki | Done in PR #7: sanitized app logs linked to Tempo traces |
+| Fuzz tests, ADR-0005 | Done in PR #7 (property-based fuzz tests found and fixed a NUL-byte 500) |
 
 ## Setup (once)
 
 ```bash
-git fetch && git switch ali-evaluation      # or main, after PR #6 is merged
+git fetch && git switch main && git pull
 cp .env.example .env                        # add your own DEEPSEEK_API_KEY; never commit .env
 docker compose up --build -d
 set -a; . ./.env; set +a                    # host-side scripts read the environment, not .env
@@ -33,44 +33,34 @@ set -a; . ./.env; set +a                    # host-side scripts read the environ
 
 ## Tasks (in priority order)
 
-### 1. Human evaluation and judge κ: all three of us (about 2 hours, worth up to +3.75)
+Done: human labels and judge κ (old task 1), merging PR #6 (old task 2), app logs into Loki (old task 4). Still open, in order:
 
-Yes, everyone needs to read `docs/evaluation/human_evaluation.md`, especially the last section, "Judge iteration 2". The order matters:
+### 1. Red team with a named tool: Ali (2–3 hours, +2.5)
 
-1. **Mohamed labels first, blind.** Fill `evals/human_eval/labels/rater_m2.csv` from `evals/human_eval/packet.md` using only `evals/judge/labels.md`. **Don't open `disagreements.md`, the other raters' CSVs or the judge's reasons first**, or the third rater isn't independent. Commit the CSV.
-2. **All three adjudicate** (30–45 min together). Open `evals/results/20261220T181402Z_kappa/disagreements.md` and fill in `Adjudicated: ____ because ____` for every item, judged against the *written* definitions in `labels.md`. About 10 items have both Ali and Mazen marking `correct` where `labels.md` says the outcome is wrong (`decline` for an ineligible order, `clarify` for another customer's order, `answer` with a missing order ID). Either the labels were wrong, or the definition is: decide which, and if it's the definition, change `labels.md` first. **Don't edit your original CSVs.**
-3. Recompute: `python -m evals.judge.kappa` (it reports κ for the human pairs and for each judge).
-4. Only if we then change the judge prompt (`evals/judge/prompt.md`): check it on a **new** sample, not these 50. Re-scoring a tuned judge on the same items is test leakage and caps C9. The new sample goes in its own folder and comes from the v4 runs, so it can't repeat v1 items and the case IDs are recorded (needs Postgres up):
-   ```bash
-   python -m evals.judge.sample --version v3 --seed 29 --out evals/human_eval/v3      --runs 20261218T220438Z_deepseek-flash_v4_all 20261220T182113Z_deepseek-v4-pro_v4_all
-   # all three label evals/human_eval/v3/labels/rater_*.csv blind from evals/human_eval/v3/packet.md, commit, then:
-   python -m evals.judge.judge --model deepseek-v4-pro --sample evals/human_eval/v3/sample_v3.jsonl
-   python -m evals.judge.kappa --labels evals/human_eval/v3/labels --sample evals/human_eval/v3/sample_v3.jsonl
-   ```
-   The sampler refuses to write a new sample into `evals/human_eval/` itself, so `packet.md` and the v1 labels can't be overwritten by accident.
-5. Update section 10.4 of the report.
+The rubric (C12) asks for Garak, PyRIT or DeepTeam; ours is a custom suite. Report section 13 and the row in section 16 currently say none of them were used.
 
-### 2. Merge PR #6: anyone (10 min)
+1. Start the stack with the guards **off**: `GUARDS_ENABLED=false docker compose up -d app`.
+2. Run the tool against `POST http://127.0.0.1:8000/chat` with header `X-Customer-Id: CUS-100`. **Garak is the quickest option**: its REST generator can call the endpoint directly, and most of its detectors run offline. DeepTeam uses OpenAI by default to generate and score attacks, so you'd have to point it at DeepSeek first.
+3. Restart with the guards **on** (`docker compose up -d app`) and run the same probes again.
+4. Save both runs under `evals/results/<ts>_garak_guards_off/` and `<ts>_garak_guards_on/`, with the tool's raw report, the config/command you used, and a `summary.json` with the attack success rate. **Don't put `_redteam_` in the folder name**: `make reproduce` (which CI runs) treats those folders as our custom suite, re-checks them, and fails.
+5. Add the tool, its version and the before/after attack success rate to the red-team table in report section 13, and update the "Named red-team tool" row in section 16.
+6. Open a PR; don't push to `main` directly.
 
-Skim the diff and merge it. Then everyone works from `main`.
+Remember: one database, no concurrency. Don't run the red team while pytest, evals or the simulator are running.
 
-### 3. Red team with a named tool: Ali or Mazen (2–3 hours, +2.5)
+### 2. Human-label adjudication: all three (optional, 30–45 min)
 
-The rubric asks for Garak, PyRIT or DeepTeam; ours is a custom suite. Run one of them against the API (`http://127.0.0.1:8000/chat`, header `X-Customer-Id: CUS-100`) with guards off (`GUARDS_ENABLED=false docker compose up -d app`) and then on, save the results under `evals/results/<ts>_redteam_<tool>_...`, and add a row to the report's red-team table (section 13).
+The human κ target is reported as not met because no adjudicated human reference exists. If there's time, fill in `Adjudicated: ____ because ____` in `evals/results/20261220T181402Z_kappa/disagreements.md`, judged against the *written* definitions in `evals/judge/labels.md` (don't edit the original rater CSVs), then `python -m evals.judge.kappa` and update section 10.4.
 
-### 4. App logs into Loki: Mazen (1–2 hours)
-
-The collector and Grafana are already configured for Loki, but the app only exports traces and metrics. Add an OTel log exporter (or a logging handler) through the same sanitiser, then check that logs appear in Grafana → Explore → Loki with the trace ID. Remove the "Gap" line in report section 11 and the row in section 16.
-
-### 5. Clean-clone test: Mazen (30 min)
+### 3. Clean-clone test: Mazen (30 min)
 
 On a machine that has never run the project: `git clone`, copy `.env.example` to `.env`, add a key, run `docker compose up --build`, then `make reproduce`. Note anything that breaks.
 
-### 6. Five-user testing: all, last (2 hours, +2.5)
+### 4. Five-user testing: all, last (2 hours, +2.5)
 
 Five people, about 15 minutes each, using the chat UI at `http://127.0.0.1:8000`. Give each person 4 tasks (track an order, cancel an eligible order, ask for a refund on a damaged item, report a missing parcel). Record completion, the time per task, where they got confused, and one change we made because of it. Write it up as `docs/user_testing.md` and update report section 4.
 
-### 7. Demo rehearsal: all (1 hour, Day 7)
+### 5. Demo rehearsal: all (1 hour, Day 7)
 
 The grader will: add an unseen test case, break a tool, plant a poisoned document, trigger an escalation, and ask us to reproduce any number. Practise each:
 
@@ -82,7 +72,7 @@ The grader will: add an unseen test case, break a tool, plant a poisoned documen
 | Escalation | "I want to speak to a human about ORD-1003" as CUS-100 |
 | Reproduce a number | `make reproduce` (offline), or `make evals` / `make simulate` live |
 
-### 8. Before submitting
+### 6. Before submitting
 
 - Check the contributions table (report section 17) and correct it if anything's wrong.
 - `make reproduce && make report`, then commit the PDF.
