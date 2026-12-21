@@ -6,7 +6,7 @@ import uuid
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.agent.graph import NO_CASE_REPLY
 from app.agent.interface import TurnInput, TurnResult
@@ -32,6 +32,14 @@ SESSION_ID_PATTERN = r"^SES-[0-9a-f]{12}$"
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=get_settings().max_message_chars)
     session_id: str | None = Field(default=None, pattern=SESSION_ID_PATTERN)
+
+    @field_validator("message")
+    @classmethod
+    def no_nul(cls, v: str) -> str:
+        # Postgres text/JSONB cannot store U+0000: reject it before any model call (found by tests/test_fuzz.py).
+        if "\x00" in v:
+            raise ValueError("message must not contain NUL characters")
+        return v
 
 
 class DecisionRequest(BaseModel):
