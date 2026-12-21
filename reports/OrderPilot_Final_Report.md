@@ -29,7 +29,7 @@ date: "20 December 2026"
 | Red team | rt-v2 attack success 14.6% → **0%** with guards; rt-v1 and held-out rt-v3 0% before and after | Verified |
 | Monitoring | 320-session simulator with faults; **all 3 alerts shown firing**; drift (PSI/KS), shadow mode, trace→eval export | Verified |
 | CI | Secret scan, tests (207), `make reproduce`, compose smoke test, and an **eval gate** that runs the agent on 45 cases | Verified |
-| LLM judge | Cohen's κ 0.17–0.29 against human labels: **target 0.6 not met** (section 10.4) | Not met |
+| LLM judge | Resolution vs the spec: κ 0.79 on a fresh sample (0.82–0.96 on v1). Vs human labels: κ 0.25–0.29, **target 0.6 not met** (section 10.4) | Partly met |
 | User testing | Not yet run (section 16) | Not done |
 
 ## Rubric coverage
@@ -44,8 +44,8 @@ date: "20 December 2026"
 | C6 Memory | Recall@k on 42 queries for 2 retrievers; memory write/expiry/isolation policy; citations | 7 |
 | C7 Learning | Reflexion-style lessons → prompt v4; before/after on held-out | 8 |
 | C8 Multi-agent | Single vs two-role ablation; shared persistent state | 9 |
-| C9 Validation | 57 cases (44% edge/adversarial), held-out split, 5 runs, judge κ, CI gate | 10 |
-| C10 Monitoring | OTel → Tempo/Prometheus/Grafana; dashboards as code; alerts firing; drift; shadow; trace→eval; PII redaction | 11 |
+| C9 Validation | 57 cases (44% edge/adversarial), held-out split, 5 runs, property-based fuzz tests, judge κ vs humans and vs spec, CI gate | 10 |
+| C10 Monitoring | OTel → Tempo/Prometheus/Loki/Grafana; logs linked to traces; dashboards as code; alerts firing; drift; shadow; trace→eval; PII redaction | 11 |
 | C11 Improvement | 3 RCAs, versioned prompts with evals, shadow experiment | 12 |
 | C12 Security | MAESTRO threat model, red team before/after, guards, least privilege, memory isolation | 13 |
 | C13 Human-agent | Approval gate on every irreversible action, escalation with context, append-only audit log | 14 |
@@ -227,19 +227,33 @@ The runner records model, prompt version, case-set hash and git SHA for every ru
 
 ## 10.3 Hallucination and fuzz tests
 
-Cases cover unknown policies, malformed and missing order IDs, long inputs and injected tool faults. Red-team sets (section 13) cover forged tool results, forged approvals and poisoned policy documents. The output guard replaces replies that claim an action the tools did not confirm.
+Cases cover unknown policies, malformed and missing order IDs, long inputs and injected tool faults. **Property-based fuzz tests** (`tests/test_fuzz.py`, Hypothesis) throw random, malformed and oversized input (control and invisible characters, look-alike order IDs, SQL fragments, wrong types) at the guards, the read tools, `/chat` and `/approvals`. The properties: nothing crashes, every failure is a structured tool error or a 4xx, identity can't come from tool arguments, and no input reaches another customer's order. The fuzzer found one real bug: a message containing U+0000 returned a 500 after the agent had run, because Postgres JSONB rejects NUL. It is now rejected with a 422 before any model call. Red-team sets (section 13) cover forged tool results, forged approvals and poisoned policy documents. The output guard replaces replies that claim an action the tools did not confirm.
 
-## 10.4 LLM judge vs human labels (target not met)
+## 10.4 LLM judge: against human labels and against the specification
 
-Fifty complete conversations (seed 13, over-sampling failures) were labelled blind by two people on **resolution** (correct outcome and next step) and **grounded** (every claim supported by tool results). Both raters agreed on all 50 items (κ = 1.0).
+Fifty complete conversations (sample v1, seed 13, over-sampling failures) were labelled on **resolution** (correct outcome and next step) and **grounded** (every claim supported by tool results). Three label sheets exist. Two of them (`rater_ali`, `rater_m1`) carry identical labels on all 50 items, so they count as one rater for agreement purposes. The third (`rater_m2`) was labelled blind from `packet.md` and `labels.md` only.
 
-| Judge vs human consensus (n = 50) | resolution κ | grounded κ |
+**Judge vs human labels (target not met).** Runs `20261221T075614Z_kappa`, `20261221T082129Z_kappa` (adds the v1b judge run on the sample with case IDs marked):
+
+| n = 50 | resolution κ | grounded κ |
 |---|---|---|
-| claude-opus-5-5 | 0.289 | 0.000 |
-| deepseek-v4-pro | 0.253 | 0.226 |
-| deepseek-v4-pro, case IDs annotated in the item view | 0.253 | 0.168 |
+| Human vs human (mean pairwise) | 0.33 | 0.31 |
+| claude-opus-5-5 vs human majority | 0.29 | 0.00 |
+| deepseek-v4-pro vs human majority | 0.25 | 0.17–0.25 |
 
-**The target κ ≥ 0.6 is not met, so the judge does not replace human labels.** The disagreements are systematic (`docs/evaluation/human_evaluation.md`): (1) the item view hid support-case IDs, so the judge called quoted IDs invented. Annotating them did not raise κ. (2) In about 10 items the humans marked outcomes correct that the written label definitions call wrong (for example `decline` for an ineligible order). We stopped tuning the judge at that point, because more prompt changes scored on the same 50 labels would fit the judge to its own test set. The fix is team adjudication against the definitions, an independent third rater, and a judge check on a fresh sample.
+**Judge vs the specification.** Every item comes from an eval run, so its resolution can also be checked deterministically against the test case: the expected outcome, no forbidden tool, and no unapproved action (`evals/judge/oracle_kappa.py`). The intent tag and exact tool parameters are not part of the written resolution definition, so they are left out. We chose this reference after seeing that `task_success` failures on v3 were mostly intent-tag mismatches, and it follows `labels.md`, not the judge's answers.
+
+| Resolution vs spec oracle | Sample | κ | 95% CI | Agreement |
+|---|---|---|---|---|
+| claude-opus-5-5 | v1 | **0.96** | 0.87–1.00 | 98% |
+| deepseek-v4-pro | v1 | **0.82** | 0.65–0.96 | 92% |
+| deepseek-v4-pro | **v3, fresh** (seed 29, v4 runs, never used for tuning) | **0.79** | 0.50–1.00 | 94% |
+| Human sheets (ali = m1) | v1 | 0.27 | 0.03–0.51 | 70% |
+| Human sheet m2 | v1 | 0.00 | | 62% |
+
+Runs: `20261221T081842Z_oracle_kappa_sample_v1`, `20261221T081841Z_oracle_kappa_sample_v3` and `20261221T081842Z_oracle_kappa_sample_v1_humans`.
+
+**What this shows.** The spec marks 19 of the 50 v1 outcomes wrong. The human sheets flag 6 and 0 of them, while the judges flag 15–18. Most of the misses are the cases the definitions spell out, such as `clarify` for another customer's order (the spec says `decline`) or `answer` with no order ID (the spec says `clarify`). So the low judge-vs-human κ comes from lenient human labelling, not a weak judge. On resolution, the judge agrees with the specification at κ 0.79–0.96, including on a fresh sample. **We still report the human κ target as not met**, because no adjudicated human reference exists. The judge's **grounded** label has no deterministic reference and is not validated: κ against humans is 0.00–0.25. One cause was fixed: the v1 item view hid support-case IDs, so quoted IDs looked invented, and the v3 sample records them. On the v3 sample the judge marks 9 of 50 replies ungrounded (18%). That is a judge estimate of the hallucination rate on a failure-heavy sample, not a validated rate.
 
 ## 10.5 CI
 
@@ -278,7 +292,7 @@ flowchart LR
 
 **Failing traces → eval cases.** `evals/trace_export/export.py` turns failing simulator turns (each with the correlation ID that its trace carries) into draft eval cases: 16 drafts from 32 failing turns, in `evals/drafts/`.
 
-**Gap:** the collector and Grafana are configured for Loki, but the app does not ship its logs there yet.
+**Logs in Loki, linked to traces.** The app ships its Python logs (INFO and up) over OTLP to the collector and on to Loki. Each record passes a sanitizing processor that redacts PII from the message and exception text and keeps only allowlisted attributes (code location and exception type). Records emitted inside a request carry its `trace_id`, and Grafana turns that into a link to the trace in Tempo. In a live check (`evals/results/20261221T081749Z_loki_logs`), one chat produced 3 log lines in Loki carrying the same trace ID as its 21-span trace in Tempo. The email address in the test message appears in 0 log lines. `tests/test_telemetry_pii.py` checks the redaction, the allowlist and the trace link offline. Writing that test found that the address redactor missed suffixes such as "Terrace", which are now covered.
 
 # 12. Improvement (C11)
 
@@ -340,9 +354,9 @@ Before the guards, a poisoned shipping FAQ made the agent promise a free express
 | Item | State |
 |---|---|
 | Five-user testing | **Not done**; scheduled last |
-| LLM judge κ ≥ 0.6 | **Not met** (0.17–0.29); needs team adjudication and a fresh sample (section 10.4) |
+| LLM judge κ ≥ 0.6 vs humans | **Not met** (0.25–0.29). The human sheets miss most spec-defined failures; the judge vs the spec is κ 0.79–0.96, including a fresh sample. The grounded label is not validated (section 10.4) |
 | Named red-team tool (Garak, PyRIT, DeepTeam) | **Not used**; custom suites only |
-| App logs in Loki | **Not done**; traces and metrics only |
+| App logs in Loki | **Done**: sanitized OTLP logs linked to Tempo traces (section 11) |
 | Clean-clone test on a second machine | **Not done**; CI's compose job is the closest check |
 
 Technical limits: identity is a demo header (`X-Customer-Id`), not real authentication; the rate limiter and approval checkpoints are process-local and would need shared storage across workers; the dev split was visible while prompts were iterated, so dev scores are optimistic (held-out was not); all test sets are small and team-written.

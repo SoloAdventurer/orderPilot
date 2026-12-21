@@ -136,6 +136,16 @@ def check_kappa(run: Path) -> tuple[str, Any, Any]:
     return head, saved["labels"], rec["labels"]
 
 
+def check_oracle_kappa(run: Path) -> tuple[str, Any, Any]:
+    from evals.judge.oracle_kappa import compare
+
+    saved = _load(run / "summary.json")
+    rec = json.loads(json.dumps([compare(ROOT / r["sample"], ROOT / r["judge"]) for r in saved]))
+    head = f"{run.name}: " + ", ".join(
+        f"{Path(r['judge']).stem.removeprefix('llm_judge_')}={r['vs_outcome_oracle']['kappa']}" for r in rec)
+    return head, saved, rec
+
+
 def check_drift(run: Path) -> tuple[str, Any, Any]:
     from evals.drift.drift import compare_samples, eval_turns, sim_turns
 
@@ -171,6 +181,8 @@ def classify(run: Path) -> str | None:
         return "redteam"
     if "_retrieval" in name:
         return "retrieval"
+    if "_oracle_kappa_" in name:
+        return "oracle_kappa"
     if name.endswith("_kappa"):
         return "kappa"
     if "_drift_" in name:
@@ -183,6 +195,7 @@ def classify(run: Path) -> str | None:
 CHECKS: dict[str, Callable[[Path], tuple[str, Any, Any]]] = {
     "eval": check_eval, "redteam": check_redteam, "retrieval": check_retrieval,
     "simulator": check_simulator, "kappa": check_kappa, "drift": check_drift,
+    "oracle_kappa": check_oracle_kappa,
 }
 
 

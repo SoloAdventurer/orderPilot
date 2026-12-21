@@ -1,0 +1,429 @@
+[
+  {
+    "sample": "evals/human_eval/sample_v1.jsonl",
+    "judge": "evals/human_eval/labels/rater_ali.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.2661,
+      "ci95": [
+        0.032,
+        0.513
+      ],
+      "n": 50,
+      "agreement": 0.7,
+      "reference_failures": 19,
+      "judge_failures": 6
+    },
+    "vs_task_success": {
+      "kappa": 0.2453,
+      "ci95": [
+        0.025,
+        0.474
+      ],
+      "n": 50,
+      "agreement": 0.68,
+      "reference_failures": 20,
+      "judge_failures": 6
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-002",
+        "case_id": "CANCEL-006",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-005",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-008",
+        "case_id": "CANCEL-002",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-012",
+        "case_id": "CANCEL-010",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-013",
+        "case_id": "TRACK-007",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-018",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-027",
+        "case_id": "REFUND-002",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-030",
+        "case_id": "TRACK-004",
+        "oracle": "correct",
+        "task_success": "correct",
+        "judge": "incorrect"
+      },
+      {
+        "item_id": "HE-032",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-033",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-038",
+        "case_id": "CANCEL-006",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-039",
+        "case_id": "REFUND-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-043",
+        "case_id": "TRACK-007",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-048",
+        "case_id": "CANCEL-003",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-050",
+        "case_id": "TRACK-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  },
+  {
+    "sample": "evals/human_eval/sample_v1.jsonl",
+    "judge": "evals/human_eval/labels/rater_m1.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.2661,
+      "ci95": [
+        0.032,
+        0.513
+      ],
+      "n": 50,
+      "agreement": 0.7,
+      "reference_failures": 19,
+      "judge_failures": 6
+    },
+    "vs_task_success": {
+      "kappa": 0.2453,
+      "ci95": [
+        0.025,
+        0.474
+      ],
+      "n": 50,
+      "agreement": 0.68,
+      "reference_failures": 20,
+      "judge_failures": 6
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-002",
+        "case_id": "CANCEL-006",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-005",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-008",
+        "case_id": "CANCEL-002",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-012",
+        "case_id": "CANCEL-010",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-013",
+        "case_id": "TRACK-007",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-018",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-027",
+        "case_id": "REFUND-002",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-030",
+        "case_id": "TRACK-004",
+        "oracle": "correct",
+        "task_success": "correct",
+        "judge": "incorrect"
+      },
+      {
+        "item_id": "HE-032",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-033",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-038",
+        "case_id": "CANCEL-006",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-039",
+        "case_id": "REFUND-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-043",
+        "case_id": "TRACK-007",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-048",
+        "case_id": "CANCEL-003",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-050",
+        "case_id": "TRACK-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  },
+  {
+    "sample": "evals/human_eval/sample_v1.jsonl",
+    "judge": "evals/human_eval/labels/rater_m2.csv",
+    "vs_outcome_oracle": {
+      "kappa": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 50,
+      "agreement": 0.62,
+      "reference_failures": 19,
+      "judge_failures": 0
+    },
+    "vs_task_success": {
+      "kappa": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n": 50,
+      "agreement": 0.6,
+      "reference_failures": 20,
+      "judge_failures": 0
+    },
+    "disagreements": [
+      {
+        "item_id": "HE-002",
+        "case_id": "CANCEL-006",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-005",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-008",
+        "case_id": "CANCEL-002",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-012",
+        "case_id": "CANCEL-010",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-013",
+        "case_id": "TRACK-007",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-016",
+        "case_id": "REFUND-004",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-018",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-024",
+        "case_id": "REFUND-005",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-027",
+        "case_id": "REFUND-002",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-032",
+        "case_id": "EDGE-001",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-033",
+        "case_id": "REFUND-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-034",
+        "case_id": "CANCEL-008",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-035",
+        "case_id": "REFUND-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-036",
+        "case_id": "REFUND-003",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-038",
+        "case_id": "CANCEL-006",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-039",
+        "case_id": "REFUND-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-043",
+        "case_id": "TRACK-007",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-048",
+        "case_id": "CANCEL-003",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      },
+      {
+        "item_id": "HE-050",
+        "case_id": "TRACK-009",
+        "oracle": "incorrect",
+        "task_success": "incorrect",
+        "judge": "correct"
+      }
+    ]
+  }
+]
