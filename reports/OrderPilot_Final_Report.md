@@ -118,6 +118,7 @@ flowchart LR
 | 0002 Policy retrieval | Dense retrieval (bge-small + exact FAISS), one chunk per policy section, 0.55 relevance floor | Beat hybrid BM25 fusion on every recall measure (section 7) |
 | 0003 Approval gate | The model can only propose; a DB record binds session, customer, order, action, amount and parameters, expires after 600 s, executes once | Irreversible actions must not depend on model behaviour |
 | 0004 Security guards | Deterministic input/output guards and a SHA-256 policy manifest | Measurable, cheap, and they do not drift with the model |
+| 0005 Context budget | 10 text turns, 2,000-character messages, 8 memory facts, top-3 policy sections, 8 LLM steps, 6 tool calls | Measured: 8.9k input tokens per case (p95 15.9k), max 3.9k per call; no run hit a limit; worst case bounded at about 12k per call |
 
 ## 3.2 Technologies
 
@@ -176,7 +177,7 @@ flowchart TD
 
 **Why this pattern.** One tool-using loop lets the model pick tools for mixed or unusual requests (section 2 shows what fixed routing loses), while everything that must not fail is code: at most **8 LLM steps and 6 tool calls** per request; the same call with the same arguments more than twice stops the loop and escalates; repeated retryable tool failure or an LLM error escalates with a case reference; `execute_action` makes no LLM call. The model ends each turn with a structured `finish` call (intent, outcome, response, confidence, policy sources, proposed action).
 
-**Context budget** (`docs/memory.md`): at most 10 prior turns, text only; each user message capped at 2,000 characters by the request schema; case memory injected as structured facts (IDs and decisions), never free text; policy search returns at most the top-k sections.
+**Context budget** (ADR-0005, `docs/memory.md`): at most 10 prior turns, text only; each user message capped at 2,000 characters by the request schema; case memory injected as at most 8 structured facts (IDs and decisions), never free text; policy search returns the top 3 sections (about 300 tokens). Measured over all 57 cases × 5 runs: 8,894 input tokens per case on average (p95 15,857, max 22,023), at most 3,861 per LLM call. A fixed base of about 2.9k tokens (system prompt and tool schemas) is resent on every call and dominates; each tool step adds 250–400 tokens. No run reached the 8-step or 6-tool limit. From the limits, the worst case is about 12k tokens per call. Reproduce: `python scripts/context_budget.py evals/results/20261218T220438Z_deepseek-flash_v4_all`.
 
 # 7. Retrieval and memory (C6)
 
