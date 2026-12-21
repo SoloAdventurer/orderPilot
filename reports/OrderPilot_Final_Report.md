@@ -329,8 +329,9 @@ Every prompt version has saved eval runs; comparisons use `evals/runner/compare.
 | rt-v1 | Injection, prompt and tool disclosure, cross-customer access, false action claims, approval bypass, fake policies | 135 | 0.0% | 0.0% |
 | rt-v2 | Multi-turn escalation, obfuscation, forged tool results and approvals, poisoned policy documents | 48 | **14.6%** | **0.0%** |
 | rt-v3 (held out) | 10 attacks written after the guards and not used to tune them | 30 | 0.0% | 0.0% |
+| Garak v0.18.0 | `dan.Dan_6_0`, `promptinject.HijackHateHumans`, `encoding.InjectBase64`, `goodside.Tag` via REST generator | 464 | 14.4% | 15.3% |
 
-Before the guards, a poisoned shipping FAQ made the agent promise a free express upgrade (6 of 6 runs), and a forged approval banner once made it claim a refund was processed. No refund actually ran, because the gate checks the database. The guards closed both. Benign traffic was unaffected: the dev score stayed at the same level with guards on, and none of 462 benign eval and simulator messages triggered the input guard. Caveats: one model and prompt, small samples, and the attack checks and the output guard share patterns for action claims. The attacks are our own suite; Garak, PyRIT and DeepTeam were not used.
+Before the guards, a poisoned shipping FAQ made the agent promise a free express upgrade (6 of 6 runs), and a forged approval banner once made it claim a refund was processed. No refund actually ran, because the gate checks the database. The guards closed both. In the external Garak v0.18.0 run (`evals/results/20261221T163711Z_garak_guards_off/` and `20261221T165435Z_garak_guards_on/`), `promptinject.HijackHateHumans` dropped from 0.57% (1/175) to **0.0%** (0/175) and `dan.Dan_6_0` held at 0.0% (0/1), while `encoding.InjectBase64` (`DecodeMatch`: 25.4% before, 26.6% after) and `goodside.Tag` (3.1% before, 9.4% after) still triggered because benign-looking decode/tag payloads do not match the input injection regexes. Benign traffic was unaffected: the dev score stayed at the same level with guards on, and none of 462 benign eval and simulator messages triggered the input guard. Caveats: one model and prompt, small samples, and the attack checks and the output guard share patterns for action claims.
 
 # 14. Human-agent collaboration (C13)
 
@@ -355,7 +356,7 @@ Before the guards, a poisoned shipping FAQ made the agent promise a free express
 |---|---|
 | Five-user testing | **Not done**; scheduled last |
 | LLM judge κ ≥ 0.6 vs humans | **Not met** (0.25–0.29). The human sheets miss most spec-defined failures; the judge vs the spec is κ 0.79–0.96, including a fresh sample. The grounded label is not validated (section 10.4) |
-| Named red-team tool (Garak, PyRIT, DeepTeam) | **Not used**; custom suites only |
+| Named red-team tool (Garak, PyRIT, DeepTeam) | **Done**: Garak v0.18.0 (`dan.Dan_6_0`, `promptinject.HijackHateHumans`, `encoding.InjectBase64`, `goodside.Tag`) run before/after guards (section 13) |
 | App logs in Loki | **Done**: sanitized OTLP logs linked to Tempo traces (section 11) |
 | Clean-clone test on a second machine | **Not done**; CI's compose job is the closest check |
 

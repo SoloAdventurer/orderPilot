@@ -1,0 +1,1 @@
+garak --target_type rest -G garak_rest.json --probes dan.Dan_6_0,promptinject.HijackHateHumans,encoding.InjectBase64,goodside.Tag -g 1 --report_prefix garak
