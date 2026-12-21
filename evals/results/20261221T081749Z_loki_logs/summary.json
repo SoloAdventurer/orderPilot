@@ -1,0 +1,18 @@
+{
+  "trace_id": "bd6d1e603409ecad201caec09f8f82cf",
+  "tempo_spans": 21,
+  "tempo_span_names": [
+    "orderpilot.llm",
+    "orderpilot.node.compose_response",
+    "orderpilot.node.decide_next_step",
+    "orderpilot.node.load_session_context",
+    "orderpilot.node.run_tools",
+    "orderpilot.node.validate_action",
+    "orderpilot.request",
+    "orderpilot.span.redacted",
+    "orderpilot.tool.get_order",
+    "orderpilot.tool.get_tracking_status"
+  ],
+  "loki_lines_with_trace_id": 3,
+  "loki_lines_containing_test_email": 0
+}

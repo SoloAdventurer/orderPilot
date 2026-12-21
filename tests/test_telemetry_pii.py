@@ -400,3 +400,40 @@ def test_metric_measurement_validation_drops_invalid_and_preserves_types(monkeyp
     assert metrics_by_name["orderpilot_guard_blocks"][0]["dp"].value == pytest.approx(4.5)
     assert metrics_by_name["orderpilot_request_duration_seconds"][0]["attrs"] == {"outcome": "answer"}
     assert metrics_by_name["orderpilot_request_duration_seconds"][0]["dp"].count == 3
+
+
+def test_logs_are_redacted_allowlisted_and_linked_to_the_trace():
+    import logging
+
+    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+    from opentelemetry.sdk._logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
+
+    from app.observability.sanitizer import SanitizingLogProcessor
+
+    exporter = InMemoryLogRecordExporter()
+    logs = LoggerProvider()
+    logs.add_log_record_processor(SanitizingLogProcessor(SimpleLogRecordProcessor(exporter)))
+    log = logging.getLogger("orderpilot.test.logs")
+    handler = LoggingHandler(level=logging.INFO, logger_provider=logs)
+    log.addHandler(handler)
+    tracer = TracerProvider().get_tracer("t")
+    try:
+        with tracer.start_as_current_span("chat") as span:
+            log.warning("refund for %s card %s at %s", SAMPLE_EMAIL, SAMPLE_CARD, SAMPLE_ADDRESS,
+                        extra={"customer_email": SAMPLE_EMAIL})
+            trace_id = span.get_span_context().trace_id
+            try:
+                raise ValueError(f"lookup failed for {SAMPLE_PHONE}")
+            except ValueError:
+                log.exception("tool error")
+    finally:
+        log.removeHandler(handler)
+
+    first, second = (r.log_record for r in exporter.get_finished_logs())
+    dumped = json.dumps([str(first.body), dict(first.attributes), str(second.body), dict(second.attributes)])
+    for secret in (SAMPLE_EMAIL, SAMPLE_CARD, SAMPLE_ADDRESS, SAMPLE_PHONE):
+        assert secret not in dumped
+    assert REDACTED in str(first.body)
+    assert "customer_email" not in first.attributes  # `extra` fields are not on the allowlist
+    assert second.attributes["exception.type"] == "ValueError"
+    assert first.trace_id == trace_id and second.trace_id == trace_id  # Loki -> Tempo link

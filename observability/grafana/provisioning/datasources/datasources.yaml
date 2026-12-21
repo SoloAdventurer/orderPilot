@@ -13,7 +13,16 @@ datasources:
     jsonData:
       tracesToLogsV2:
         datasourceUid: loki
+        filterByTraceID: true
   - name: Loki
     uid: loki
     type: loki
     url: http://loki:3100
+    jsonData:
+      # OTLP logs keep trace_id as structured metadata; this turns it into a link to the trace.
+      derivedFields:
+        - name: TraceID
+          matcherType: label
+          matcherRegex: trace_id
+          datasourceUid: tempo
+          url: "$${__value.raw}"
