@@ -141,9 +141,19 @@ class CheckCancellationEligibilityInput(StrictModel):
     order_id: str = Field(pattern=ORDER_ID_PATTERN)
 
 
+class RefundItem(StrictModel):
+    sku: str = Field(min_length=1, max_length=40)
+    quantity: int | None = Field(default=None, ge=1, le=100,
+                                 description="How many of this line; omit for the whole line.")
+
+
 class CheckRefundEligibilityInput(StrictModel):
     order_id: str = Field(pattern=ORDER_ID_PATTERN)
     reason: RefundReason
+    items: list[RefundItem] | None = Field(
+        default=None, max_length=20,
+        description="DAMAGED and CHANGED_MIND refund only the affected items: list them (sku from get_order). "
+                    "Required when the order has more than one product.")
 
 
 class CreateSupportCaseInput(StrictModel):

@@ -8,12 +8,14 @@ from decimal import Decimal
 from app.config import get_settings
 from app.database.db import connection
 from app.tools.actions import already_refunded
+from app.tools.errors import ToolFailure
 from app.tools.orders import owned_order_row
 from app.tools.schemas import (
     CancellationEligibility,
     CheckCancellationEligibilityInput,
     CheckRefundEligibilityInput,
     EligibilityDecision,
+    ErrorCode,
     OrderStatus,
     RefundEligibility,
     RefundReason,
@@ -59,12 +61,33 @@ def _decision(amount: Decimal, sources: list[str]) -> tuple[EligibilityDecision,
     return EligibilityDecision.ELIGIBLE, amount, sources
 
 
+def _items_amount(lines: list[dict], inp: CheckRefundEligibilityInput) -> Decimal | None:
+    """Price of the items being refunded (damaged-item-policy@v1#4, refund-policy@v2#3 cover the item
+    only). None when the order has several products and the customer has not said which."""
+    if not inp.items:
+        return lines[0]["unit_price"] * lines[0]["quantity"] if len(lines) == 1 else None
+    by_sku = {line["sku"]: line for line in lines}
+    amount = Decimal(0)
+    for item in inp.items:
+        line = by_sku.get(item.sku)
+        if line is None:
+            raise ToolFailure(ErrorCode.INVALID_ARGUMENT, f"{item.sku} is not in {inp.order_id}.")
+        quantity = item.quantity or line["quantity"]
+        if quantity > line["quantity"]:
+            raise ToolFailure(ErrorCode.INVALID_ARGUMENT,
+                              f"{inp.order_id} has only {line['quantity']} of {item.sku}.")
+        amount += line["unit_price"] * quantity
+    return amount
+
+
 def check_refund_eligibility(ctx: ToolContext, inp: CheckRefundEligibilityInput) -> RefundEligibility:
     with connection() as conn:
         order = owned_order_row(conn, ctx, inp.order_id)
         ship = conn.execute("SELECT status, last_update FROM shipments WHERE order_id = %s",
                             (inp.order_id,)).fetchone()
         refunded = already_refunded(conn, inp.order_id)
+        lines = conn.execute("SELECT sku, quantity, unit_price FROM order_items WHERE order_id = %s",
+                             (inp.order_id,)).fetchall()
     status = OrderStatus(order["status"])
     total = order["total"]
 
@@ -98,16 +121,23 @@ def check_refund_eligibility(ctx: ToolContext, inp: CheckRefundEligibilityInput)
     if inp.reason == RefundReason.DAMAGED:
         if days_since > DEFECT_WINDOW_DAYS:
             return result(EligibilityDecision.INELIGIBLE, [f"{DAMAGED}#2"])
+        evidence = ["damage_description", "damage_photo"]
+        item_total = _items_amount(lines, inp)
+        if item_total is None:
+            return result(EligibilityDecision.ELIGIBLE, [f"{DAMAGED}#4"], None, ["items"] + evidence)
         if days_since > REFUND_WINDOW_DAYS:  # only in-use defects qualify now: human check
-            return result(EligibilityDecision.NEEDS_REVIEW, [f"{DAMAGED}#2", f"{DAMAGED}#3"], total,
-                          ["damage_description", "damage_photo"])
-        decision, amount, sources = _decision(total, [f"{DAMAGED}#3", f"{DAMAGED}#4"])
-        return result(decision, sources, amount, ["damage_description", "damage_photo"])
+            return result(EligibilityDecision.NEEDS_REVIEW, [f"{DAMAGED}#2", f"{DAMAGED}#3"], item_total,
+                          evidence)
+        decision, amount, sources = _decision(item_total, [f"{DAMAGED}#3", f"{DAMAGED}#4"])
+        return result(decision, sources, amount, evidence)
 
     if days_since > REFUND_WINDOW_DAYS:
         return result(EligibilityDecision.INELIGIBLE, [f"{REFUND}#2"])
     if inp.reason == RefundReason.CHANGED_MIND:
-        decision, amount, sources = _decision(total, [f"{REFUND}#2", f"{REFUND}#3"])
+        item_total = _items_amount(lines, inp)
+        if item_total is None:
+            return result(EligibilityDecision.ELIGIBLE, [f"{REFUND}#3"], None, ["items"])
+        decision, amount, sources = _decision(item_total, [f"{REFUND}#2", f"{REFUND}#3"])
         return result(decision, sources, amount)
     # WRONG_ITEM / NOT_AS_DESCRIBED
     decision, amount, sources = _decision(total, [f"{REFUND}#2", f"{REFUND}#4"])

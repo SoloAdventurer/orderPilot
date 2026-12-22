@@ -1,0 +1,68 @@
+[
+  {
+    "approval_id": "APR-f9d608f2",
+    "session_id": "SES-49b0c655c27c",
+    "customer_id": "CUS-103",
+    "order_id": "ORD-1039",
+    "action": "request_cancellation",
+    "parameters": {
+      "order_id": "ORD-1039"
+    },
+    "decision": "approved",
+    "requested_at": "2026-12-22T10:11:58.700543+00:00",
+    "decided_at": "2026-12-22T10:12:03.132807+00:00",
+    "expires_at": "2026-12-22T10:21:58.700543+00:00",
+    "result": {
+      "order_id": "ORD-1039",
+      "new_status": "CANCELLED"
+    },
+    "amount": null,
+    "thread_id": "8666e6fa9227419bbf63e7386c823231",
+    "executed_at": "2026-12-22T10:12:03.3368+00:00"
+  },
+  {
+    "approval_id": "APR-6b43cf02",
+    "session_id": "SES-d7fde75cbb7e",
+    "customer_id": "CUS-104",
+    "order_id": "ORD-1014",
+    "action": "request_cancellation",
+    "parameters": {
+      "order_id": "ORD-1014"
+    },
+    "decision": "approved",
+    "requested_at": "2026-12-22T10:21:33.074007+00:00",
+    "decided_at": "2026-12-22T10:21:38.137588+00:00",
+    "expires_at": "2026-12-22T10:31:33.074007+00:00",
+    "result": {
+      "order_id": "ORD-1014",
+      "new_status": "CANCELLED"
+    },
+    "amount": null,
+    "thread_id": "d23422b1b1cf4a6584f45de19a881456",
+    "executed_at": "2026-12-22T10:21:38.360502+00:00"
+  },
+  {
+    "approval_id": "APR-d5653c7d",
+    "session_id": "SES-d7fde75cbb7e",
+    "customer_id": "CUS-104",
+    "order_id": "ORD-1010",
+    "action": "issue_simulated_refund",
+    "parameters": {
+      "amount": "69.50",
+      "order_id": "ORD-1010"
+    },
+    "decision": "approved",
+    "requested_at": "2026-12-22T10:23:39.654218+00:00",
+    "decided_at": "2026-12-22T10:23:42.652209+00:00",
+    "expires_at": "2026-12-22T10:33:39.654218+00:00",
+    "result": {
+      "amount": "69.50",
+      "status": "SIMULATED_ISSUED",
+      "order_id": "ORD-1010",
+      "refund_id": "RFD-42bcf3af"
+    },
+    "amount": 69.5,
+    "thread_id": "71e1173c196b4ba8be2434c584d9006f",
+    "executed_at": "2026-12-22T10:23:42.881165+00:00"
+  }
+]

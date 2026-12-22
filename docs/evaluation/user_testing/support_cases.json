@@ -1,0 +1,35 @@
+[
+  {
+    "case_id": "CASE-b66e4575",
+    "customer_id": "CUS-100",
+    "order_id": "ORD-1003",
+    "status": "OPEN",
+    "queue": "delivery",
+    "reason": "Missing delivery \u00e2\u20ac\u201c shipment exception on ORD-1003 (desk lamp), needs human agent to contact carrier",
+    "evidence_summary": "Order ORD-1003 (1x Desk lamp, SKU-LMP, $45.00, placed 2026-12-06) status SHIPPED, carrier FastFreight. Tracking status EXCEPTION, last update 2026-12-10T12:00:00Z, no estimated delivery date available. Customer reports no tracking movement for days and parcel not arrived. Refund eligibility check returned NEEDS_REVIEW (policy missing-delivery-policy@v1#5: delivery exception \u00e2\u20ac\u201c open support case for human agent to contact carrier). Customer also asked to speak to a real person.",
+    "created_at": "2026-12-21T20:53:12.205315+00:00",
+    "updated_at": "2026-12-21T20:53:12.205315+00:00"
+  },
+  {
+    "case_id": "CASE-22466d00",
+    "customer_id": "CUS-103",
+    "order_id": "ORD-1040",
+    "status": "OPEN",
+    "queue": "damages",
+    "reason": "Refund request for damaged item on ORD-1040 requires human review (eligibility decision: NEEDS_REVIEW).",
+    "evidence_summary": "Customer reports that the item in ORD-1040 (2 x Wireless headphones, SKU-HDP, total $179.98, status DELIVERED) arrived damaged. Refund eligibility check for reason DAMAGED returned NEEDS_REVIEW; missing information flagged: damage_description, damage_photo. Policy sources: damaged-item-policy@v1#3, damaged-item-policy@v1#4, refund-policy@v2#5. Max refund amount per check: $179.98.",
+    "created_at": "2026-12-22T10:16:03.21343+00:00",
+    "updated_at": "2026-12-22T10:16:03.21343+00:00"
+  },
+  {
+    "case_id": "CASE-f61c58f1",
+    "customer_id": "CUS-103",
+    "order_id": "ORD-1024",
+    "status": "OPEN",
+    "queue": "delivery",
+    "reason": "Missing delivery: tracking shows DELIVERED but customer has not received parcel",
+    "evidence_summary": "Customer reports ORD-1024 (2 x Mechanical keyboard, $258.00) was marked delivered but was not received. Tracking: ParcelGo, status DELIVERED, last update 2026-12-10T12:00:00Z, no estimated delivery date. Refund eligibility check for MISSING returned NEEDS_REVIEW per missing-delivery-policy@v1#3. Customer referred for a human agent/carrier investigation.",
+    "created_at": "2026-12-22T10:17:40.536888+00:00",
+    "updated_at": "2026-12-22T10:17:40.536888+00:00"
+  }
+]
