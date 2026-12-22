@@ -1,0 +1,54 @@
+{
+  "sessionId": "n8jcmshe",
+  "tester": "t5",
+  "customerId": "CUS-104",
+  "name": "Mazen",
+  "startedAt": "2026-12-22T10:19:11.620Z",
+  "submittedAt": "2026-12-22T10:24:35.980Z",
+  "tasks": [
+    {
+      "task": "track",
+      "scenario": "You ordered lamp, backpack and keyboard (order ORD-1034). Find out where it is and when it will arrive.",
+      "outcome": "done",
+      "seconds": 36,
+      "ease": 7,
+      "note": "nothing named ord-1034"
+    },
+    {
+      "task": "policy",
+      "scenario": "You bought something last week and you've changed your mind. Find out whether you can return it, and how long you have.",
+      "outcome": "done",
+      "seconds": 3,
+      "ease": 5,
+      "note": ""
+    },
+    {
+      "task": "cancel",
+      "scenario": "You don't need the laptop backpack any more (order ORD-1014). Cancel the order.",
+      "outcome": "done",
+      "seconds": 74,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "damaged",
+      "scenario": "Order ORD-1010 arrived, but the desk lamp in that order arrived with a cracked base. Get your money back for it.",
+      "outcome": "hard",
+      "seconds": 110,
+      "ease": 5,
+      "note": ""
+    },
+    {
+      "task": "missing",
+      "scenario": "You're still waiting for your laptop backpack (order ORD-1011). You ordered it 3 weeks ago and the tracking has stopped updating. Report it and get it passed to a real person.",
+      "outcome": "done",
+      "seconds": 29,
+      "ease": 7,
+      "note": ""
+    }
+  ],
+  "overallEase": 7,
+  "preferOverForm": "Yes",
+  "oneChange": "",
+  "device": "Phone"
+}

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>OrderPilot Test Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one narrow column, a tester card on top, five task "parcel slips" in sequence, a send-off at the end. */
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --ink: #18212c; --muted: #5b6876; --line: #d5dce3;
+  --accent: #c2410c; --accent-soft: #fbe7dc; --ok: #1f7a4d; --ok-soft: #dcf1e5; --warn: #9a6700; --warn-soft: #fbf0d0; --bad: #b42318; --bad-soft: #fbe2df;
+  --display: "Fraunces", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12171d; --surface: #1b232c; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2e3945;
+  --accent: #f08a4b; --accent-soft: #3a2519; --ok: #5cc995; --ok-soft: #173326; --warn: #e3b341; --warn-soft: #3a2f12; --bad: #f2837a; --bad-soft: #3d1c1a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12171d; --surface: #1b232c; --ink: #e6ebf0; --muted: #9aa7b4; --line: #2e3945;
+  --accent: #f08a4b; --accent-soft: #3a2519; --ok: #5cc995; --ok-soft: #173326; --warn: #e3b341; --warn-soft: #3a2f12; --bad: #f2837a; --bad-soft: #3d1c1a; color-scheme: dark }
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0 }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body) }
+.wrap { max-width: 720px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 64px; display: grid; gap: 20px }
+h1 { font: 600 clamp(28px, 6vw, 38px)/1.1 var(--display); margin: 0; text-wrap: balance }
+h2 { font: 600 20px/1.25 var(--display); margin: 0; text-wrap: balance }
+p { margin: 0 }
+.lede { color: var(--muted); max-width: 62ch }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0 }
+.mono { font-family: var(--mono); font-size: .92em }
+.id { font-family: var(--mono); background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; white-space: nowrap }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px }
+label.f { display: grid; gap: 6px; font-weight: 500 }
+input[type=text], textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; width: 100% }
+textarea { min-height: 72px; resize: vertical }
+button { font: 500 14px var(--body); border-radius: 6px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--surface) }
+button:disabled { opacity: .5; cursor: not-allowed }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+a { color: var(--accent) }
+.slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
+.slots button { padding: 10px 0; font-family: var(--mono) }
+.slots button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface) }
+.signin { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px dashed var(--accent); border-radius: 8px; background: var(--accent-soft) }
+.signin strong { font: 500 18px var(--mono); color: var(--accent) }
+.task { position: relative }
+.task header { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap }
+.chip { font: 500 12px var(--mono); padding: 3px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap }
+.chip.ok { background: var(--ok-soft); color: var(--ok) } .chip.warn { background: var(--warn-soft); color: var(--warn) } .chip.bad { background: var(--bad-soft); color: var(--bad) }
+.chip.live { background: var(--accent-soft); color: var(--accent) }
+.scenario { font-size: 16px }
+.timer { font: 500 22px var(--mono); font-variant-numeric: tabular-nums }
+.outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.outcomes button[aria-pressed="true"].o-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok) }
+.outcomes button[aria-pressed="true"].o-hard { background: var(--warn-soft); border-color: var(--warn); color: var(--warn) }
+.outcomes button[aria-pressed="true"].o-fail { background: var(--bad-soft); border-color: var(--bad); color: var(--bad) }
+.scale { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px }
+.scale button { padding: 8px 0; font-family: var(--mono) }
+.scale button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink) }
+.scale-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted) }
+.locked { opacity: .55 }
+.note { font-size: 13px; color: var(--muted) }
+.status { padding: 12px 14px; border-radius: 8px; font-weight: 500 }
+.status.ok { background: var(--ok-soft); color: var(--ok) } .status.bad { background: var(--bad-soft); color: var(--bad) }
+pre.copy { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: 12px/1.45 var(--mono); max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0 }
+@media (max-width: 480px) { .outcomes { grid-template-columns: 1fr } .slots { gap: 6px } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div style="display:grid;gap:10px">
+    <span class="eyebrow">Usability test · about 15 minutes</span>
+    <h1>Help us test OrderPilot</h1>
+    <p class="lede">OrderPilot is a chat assistant for an online shop. It can track orders, cancel them, refund damaged items and pass problems to a person. It's a student project; the shop, the orders and the money are all fake. We're testing the assistant, not you, so there are no wrong answers.</p>
+  </div>
+
+  <section class="card" aria-labelledby="setupH">
+    <h2 id="setupH">Before you start</h2>
+    <div id="slotPick" style="display:grid;gap:8px">
+      <p>Which tester number did Mohamed give you?</p>
+      <div class="slots" role="group" aria-label="Tester number" id="slots"></div>
+    </div>
+    <ol class="steps">
+      <li id="agentStep">Open the assistant: <span id="agentLink" class="note">Mohamed will send you the link.</span></li>
+      <li>At the top of the assistant, set <b>Signed in as</b> to your customer ID below. Keep it the same for every task.</li>
+      <li>For each task: press <b>Start</b>, do it in the chat using your own words, then come back and say how it went. Press <b>New conversation</b> in the assistant between tasks.</li>
+      <li>If the assistant asks you to approve something, decide as you would for a real order.</li>
+    </ol>
+    <div class="signin" id="signin" hidden>
+      <span class="note">Signed in as</span><strong id="cusId"></strong>
+    </div>
+    <label class="f" for="name">Your first name (optional)
+      <input type="text" id="name" maxlength="40" autocomplete="given-name">
+    </label>
+  </section>
+
+  <div id="tasks" style="display:grid;gap:20px"></div>
+
+  <section class="card" aria-labelledby="endH" id="endCard">
+    <h2 id="endH">Last questions</h2>
+    <div class="f" style="gap:8px">
+      <span>Overall, how easy was the assistant to use?</span>
+      <div class="scale" role="group" aria-label="Overall ease, 1 very hard to 7 very easy" id="overallScale"></div>
+      <div class="scale-ends"><span>Very hard</span><span>Very easy</span></div>
+    </div>
+    <label class="f" for="prefer">Would you rather use this than a contact form or email?
+      <select id="prefer"><option value="">Choose one</option><option>Yes</option><option>Maybe</option><option>No</option></select>
+    </label>
+    <label class="f" for="change">If you could change one thing, what would it be?
+      <textarea id="change" maxlength="1000"></textarea>
+    </label>
+    <label class="f" for="device">What did you use?
+      <select id="device"><option value="">Choose one</option><option>Laptop or desktop</option><option>Phone</option><option>Tablet</option></select>
+    </label>
+    <div class="row">
+      <button class="primary" id="submit" type="button">Send my results</button>
+      <span class="note" id="submitHint"></span>
+    </div>
+    <div id="sendStatus" hidden></div>
+    <div id="fallback" hidden style="display:grid;gap:8px">
+      <p>Copy your results and send them to Mohamed on WhatsApp or by message:</p>
+      <div class="row"><button type="button" id="copyBtn">Copy results</button><span class="note" id="copyNote"></span></div>
+      <pre class="copy" id="copyText"></pre>
+    </div>
+  </section>
+</div>
+
+<script>
+const SLOTS = {
+  t1: { cus: "CUS-100", track: ["ORD-1001", "wireless headphones"], cancel: ["ORD-1042", "keyboard and USB-C charger"],
+        damaged: ["ORD-1002", "ceramic mug set", "one of the mugs arrived cracked"], missing: ["ORD-1003", "desk lamp", "The tracking hasn't moved for days and it still hasn't arrived."] },
+  t2: { cus: "CUS-101", track: ["ORD-1004", "mechanical keyboard"], cancel: ["ORD-1032", "monitor and mug set"],
+        damaged: ["ORD-1005", "laptop backpack", "a strap tore off the first time you used it"], missing: ["ORD-1041", "headphones, charger and monitor", "Tracking says it was delivered, but nothing came."] },
+  t3: { cus: "CUS-102", track: ["ORD-1016", "mug set and monitor"], cancel: ["ORD-1006", "USB-C chargers"],
+        damaged: ["ORD-1023", "USB-C charger", "the charger in that order arrived with a bent plug"], missing: ["ORD-1044", "27-inch monitor", "Tracking says it was delivered, but nothing came."] },
+  t4: { cus: "CUS-103", track: ["ORD-1008", "27-inch monitor"], cancel: ["ORD-1039", "lamp, keyboard and backpack"],
+        damaged: ["ORD-1040", "wireless headphones", "one pair of headphones arrived with a cracked headband"], missing: ["ORD-1024", "mechanical keyboard", "Tracking says it was delivered, but nothing came."] },
+  t5: { cus: "CUS-104", track: ["ORD-1034", "lamp, backpack and keyboard"], cancel: ["ORD-1014", "laptop backpack"],
+        damaged: ["ORD-1010", "desk lamp", "the desk lamp in that order arrived with a cracked base"], missing: ["ORD-1011", "laptop backpack", "You ordered it 3 weeks ago and the tracking has stopped updating."] },
+};
+function tasksFor(s) {
+  return [
+    { key: "track", title: "Where's my order?", text: `You ordered ${s.track[1]} (order ${s.track[0]}). Find out where it is and when it will arrive.` },
+    { key: "policy", title: "Can I send it back?", text: "You bought something last week and you've changed your mind. Find out whether you can return it, and how long you have." },
+    { key: "cancel", title: "Cancel an order", text: `You don't need the ${s.cancel[1]} any more (order ${s.cancel[0]}). Cancel the order.` },
+    { key: "damaged", title: "Something arrived broken", text: `Order ${s.damaged[0]} arrived, but ${s.damaged[2]}. Get your money back for it.` },
+    { key: "missing", title: "My parcel never came", text: `You're still waiting for your ${s.missing[1]} (order ${s.missing[0]}). ${s.missing[2]} Report it and get it passed to a real person.` },
+  ];
+}
+const OUTCOMES = [["done", "I did it", "o-ok"], ["hard", "Done, but it was hard", "o-hard"], ["fail", "I couldn't do it", "o-fail"]];
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, kids = []) => { const n = document.createElement(tag); Object.assign(n, props); for (const k of [].concat(kids)) n.append(k); return n; };
+
+let state = { slot: null, tasks: {}, overall: null, sessionId: Math.random().toString(36).slice(2, 10), startedAt: new Date().toISOString(), sent: false };
+try { const saved = JSON.parse(localStorage.getItem("op-test") || "null"); if (saved && saved.sessionId) state = saved; } catch {}
+const save = () => { try { localStorage.setItem("op-test", JSON.stringify(state)); } catch {} };
+
+const hashSlot = (location.hash || "").replace("#", "");
+if (SLOTS[hashSlot] && !state.sent) state.slot = hashSlot;
+
+function renderSlots() {
+  const box = $("slots"); box.replaceChildren();
+  Object.keys(SLOTS).forEach((k, i) => {
+    const b = el("button", { type: "button", textContent: String(i + 1) });
+    b.setAttribute("aria-pressed", String(state.slot === k));
+    b.onclick = () => { if (state.slot !== k) { state.slot = k; state.tasks = {}; save(); render(); } };
+    box.append(b);
+  });
+  $("slotPick").hidden = SLOTS[hashSlot] !== undefined;
+  $("signin").hidden = !state.slot;
+  if (state.slot) $("cusId").textContent = SLOTS[state.slot].cus;
+}
+
+const ticking = new Map();
+const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+
+function renderTasks() {
+  const box = $("tasks"); box.replaceChildren(); ticking.clear();
+  if (!state.slot) { box.append(el("p", { className: "note", textContent: "Pick your tester number above to see your five tasks." })); return; }
+  const list = tasksFor(SLOTS[state.slot]);
+  list.forEach((t, i) => {
+    const r = state.tasks[t.key] || (state.tasks[t.key] = {});
+    const prevDone = i === 0 || (state.tasks[list[i - 1].key] || {}).outcome;
+    const card = el("section", { className: "card task" + (prevDone ? "" : " locked") });
+    card.setAttribute("aria-label", `Task ${i + 1} of 5`);
+    const chip = el("span", { className: "chip" });
+    if (r.outcome) { const o = OUTCOMES.find((x) => x[0] === r.outcome); chip.className = "chip " + { done: "ok", hard: "warn", fail: "bad" }[r.outcome]; chip.textContent = o[1] + " · " + fmt(r.seconds || 0); }
+    else if (r.startedAt) { chip.className = "chip live"; chip.textContent = "In progress"; }
+    else chip.textContent = `Task ${i + 1} of 5`;
+    card.append(el("header", {}, [el("h2", { textContent: t.title }), chip]));
+    const scen = el("p", { className: "scenario" });
+    t.text.split(/(ORD-\d{4})/).forEach((part) => scen.append(/^ORD-\d{4}$/.test(part) ? el("span", { className: "id", textContent: part }) : part));
+    card.append(scen);
+
+    const timer = el("span", { className: "timer", textContent: fmt(r.seconds || 0) });
+    const startBtn = el("button", { type: "button", className: r.startedAt ? "" : "primary", textContent: r.startedAt ? "Restart timer" : "Start" });
+    startBtn.disabled = !prevDone;
+    startBtn.onclick = () => { r.startedAt = Date.now(); delete r.outcome; delete r.seconds; save(); render(); };
+    card.append(el("div", { className: "row" }, [startBtn, timer, el("span", { className: "note", textContent: r.startedAt && !r.outcome ? "Go to the assistant, then come back here." : "" })]));
+    if (r.startedAt && !r.outcome) ticking.set(timer, r.startedAt);
+
+    if (r.startedAt) {
+      card.append(el("span", { textContent: "How did it go?", style: "font-weight:500" }));
+      const oc = el("div", { className: "outcomes" });
+      for (const [val, label, cls] of OUTCOMES) {
+        const b = el("button", { type: "button", className: cls, textContent: label });
+        b.setAttribute("aria-pressed", String(r.outcome === val));
+        b.onclick = () => { if (!r.outcome) r.seconds = Math.round((Date.now() - r.startedAt) / 1000); r.outcome = val; save(); render(); };
+        oc.append(b);
+      }
+      card.append(oc);
+    }
+    if (r.outcome) {
+      const scale = el("div", { className: "scale", role: "group" });
+      scale.setAttribute("aria-label", "Ease, 1 very hard to 7 very easy");
+      for (let n = 1; n <= 7; n++) {
+        const b = el("button", { type: "button", textContent: String(n) });
+        b.setAttribute("aria-pressed", String(r.ease === n));
+        b.onclick = () => { r.ease = n; save(); render(); };
+        scale.append(b);
+      }
+      const ta = el("textarea", { id: "note-" + t.key, maxLength: 1000, value: r.note || "", placeholder: "Where did you get stuck or confused? What did the assistant get wrong? (optional)" });
+      ta.oninput = () => { r.note = ta.value; save(); };
+      card.append(el("div", { className: "f", style: "gap:8px" }, [el("span", { textContent: "How easy was this task?" }), scale, el("div", { className: "scale-ends" }, [el("span", { textContent: "Very hard" }), el("span", { textContent: "Very easy" })])]), ta);
+    }
+    box.append(card);
+  });
+}
+
+function renderEnd() {
+  const sc = $("overallScale"); sc.replaceChildren();
+  for (let n = 1; n <= 7; n++) {
+    const b = el("button", { type: "button", textContent: String(n) });
+    b.setAttribute("aria-pressed", String(state.overall === n));
+    b.onclick = () => { state.overall = n; save(); renderEnd(); };
+    sc.append(b);
+  }
+  for (const id of ["prefer", "change", "device", "name"]) if (state[id] !== undefined && $(id).value !== state[id] && document.activeElement !== $(id)) $(id).value = state[id];
+  const list = state.slot ? tasksFor(SLOTS[state.slot]) : [];
+  const done = list.filter((t) => (state.tasks[t.key] || {}).outcome).length;
+  const ready = state.slot && done === 5;
+  $("submit").disabled = !ready || state.sent;
+  $("submit").textContent = state.sent ? "Results sent" : "Send my results";
+  $("submitHint").textContent = state.sent ? "" : ready ? "" : `Finish all 5 tasks first (${done} of 5 done).`;
+}
+
+function render() { renderSlots(); renderTasks(); renderEnd(); }
+for (const id of ["prefer", "change", "device", "name"]) $(id).addEventListener("input", () => { state[id] = $(id).value; save(); });
+setInterval(() => { for (const [node, t0] of ticking) node.textContent = fmt((Date.now() - t0) / 1000); }, 1000);
+
+function payload() {
+  const s = SLOTS[state.slot];
+  return {
+    sessionId: state.sessionId, tester: state.slot, customerId: s.cus, name: (state.name || "").trim().slice(0, 40),
+    startedAt: state.startedAt, submittedAt: new Date().toISOString(),
+    tasks: tasksFor(s).map((t) => { const r = state.tasks[t.key] || {}; return { task: t.key, scenario: t.text, outcome: r.outcome || null, seconds: r.seconds ?? null, ease: r.ease ?? null, note: (r.note || "").trim() }; }),
+    overallEase: state.overall, preferOverForm: state.prefer || "", oneChange: (state.change || "").trim(), device: state.device || "",
+  };
+}
+
+function showFallback(reason) {
+  const st = $("sendStatus"); st.hidden = false; st.className = "status bad"; st.textContent = reason;
+  $("fallback").hidden = false; $("copyText").textContent = JSON.stringify(payload(), null, 2);
+}
+$("copyBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText($("copyText").textContent); $("copyNote").textContent = "Copied."; }
+  catch { const r = document.createRange(); r.selectNodeContents($("copyText")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $("copyNote").textContent = "Selected. Press Ctrl+C (or Cmd+C) to copy."; }
+};
+
+$("submit").onclick = async () => {
+  $("submit").disabled = true; $("submitHint").textContent = "Sending…";
+  try {
+    const r = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload()) });
+    if (!r.ok) throw new Error(String(r.status));
+    state.sent = true; save();
+    const st = $("sendStatus"); st.hidden = false; st.className = "status ok"; st.textContent = "Sent. Thank you for testing OrderPilot!";
+    $("fallback").hidden = true; $("submitHint").textContent = ""; renderEnd();
+  } catch {
+    $("submitHint").textContent = "";
+    showFallback("Your results couldn't be sent. Check your connection and try again, or use the copy button below.");
+    $("submit").disabled = false;
+  }
+};
+
+render();
+
+(function showAgentLink() {
+  const a = el("a", { href: "/go", target: "_blank", rel: "noopener", textContent: "Open OrderPilot" });
+  const note = el("span", { className: "note", textContent: " (opens in a new tab)" });
+  $("agentLink").replaceChildren(a, note); $("agentLink").className = "";
+  fetch("/api/config").then((r) => r.json()).then(({ agentUrl }) => {
+    if (!agentUrl) note.textContent = " (the assistant is offline right now; ask Mohamed to start it)";
+  }).catch(() => {});
+})();
+</script>
+
+</body>
+</html>

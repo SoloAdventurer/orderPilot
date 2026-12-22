@@ -1,0 +1,54 @@
+{
+  "sessionId": "4exsyoqr",
+  "tester": "t3",
+  "customerId": "CUS-102",
+  "name": "Ali",
+  "startedAt": "2026-12-22T04:02:26.994Z",
+  "submittedAt": "2026-12-22T04:12:47.501Z",
+  "tasks": [
+    {
+      "task": "track",
+      "scenario": "You ordered mug set and monitor (order ORD-1016). Find out where it is and when it will arrive.",
+      "outcome": "done",
+      "seconds": 21,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "policy",
+      "scenario": "You bought something last week and you've changed your mind. Find out whether you can return it, and how long you have.",
+      "outcome": "done",
+      "seconds": 4,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "cancel",
+      "scenario": "You don't need the USB-C chargers any more (order ORD-1006). Cancel the order.",
+      "outcome": "done",
+      "seconds": 9,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "damaged",
+      "scenario": "Order ORD-1023 arrived, but the charger in that order arrived with a bent plug. Get your money back for it.",
+      "outcome": "done",
+      "seconds": 6,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "missing",
+      "scenario": "You're still waiting for your 27-inch monitor (order ORD-1044). Tracking says it was delivered, but nothing came. Report it and get it passed to a real person.",
+      "outcome": "done",
+      "seconds": 4,
+      "ease": 7,
+      "note": ""
+    }
+  ],
+  "overallEase": 7,
+  "preferOverForm": "Yes",
+  "oneChange": "Nothing major \u00e2\u20ac\u201d clear answers, explicit approval before cancelling, and smooth escalation to a human agent.",
+  "device": "Laptop or desktop"
+}

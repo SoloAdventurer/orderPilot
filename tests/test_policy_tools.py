@@ -58,6 +58,30 @@ def test_refund_over_limit_cites_review_rule(db):
     assert "refund-policy@v2#5" in data["policy_source_ids"]
 
 
+def test_damaged_refund_covers_only_the_damaged_item(db):
+    # User testing: a cracked lamp in ORD-1010 (lamp 45.00 + mugs 24.50) was refunded at the order total.
+    unsure = run("check_refund_eligibility", "CUS-104", order_id="ORD-1010", reason="DAMAGED").data
+    assert unsure["max_refund_amount"] is None and "items" in unsure["missing_information"]
+    lamp = run("check_refund_eligibility", "CUS-104", order_id="ORD-1010", reason="DAMAGED",
+               items=[{"sku": "SKU-LMP"}]).data
+    assert lamp["decision"] == "ELIGIBLE" and float(lamp["max_refund_amount"]) == 45.00
+
+
+def test_one_damaged_unit_stays_under_the_review_limit(db):
+    # ORD-1040 is 2 headphones at 89.99: one broken pair is self-service, the whole order needs review.
+    one = run("check_refund_eligibility", "CUS-103", order_id="ORD-1040", reason="DAMAGED",
+              items=[{"sku": "SKU-HDP", "quantity": 1}]).data
+    assert one["decision"] == "ELIGIBLE" and float(one["max_refund_amount"]) == 89.99
+    both = run("check_refund_eligibility", "CUS-103", order_id="ORD-1040", reason="DAMAGED").data
+    assert both["decision"] == "NEEDS_REVIEW"
+
+
+@pytest.mark.parametrize("items", [[{"sku": "SKU-MON"}], [{"sku": "SKU-HDP", "quantity": 3}]])
+def test_refund_items_must_be_in_the_order(db, items):
+    result = run("check_refund_eligibility", "CUS-103", order_id="ORD-1040", reason="DAMAGED", items=items)
+    assert result.error.code == ErrorCode.INVALID_ARGUMENT
+
+
 def test_eligibility_checks_ownership(db):
     result = run("check_refund_eligibility", "CUS-101", order_id="ORD-1002", reason="DAMAGED")
     assert result.error.code == ErrorCode.CUSTOMER_SCOPE_VIOLATION

@@ -1,0 +1,54 @@
+{
+  "sessionId": "72i8l4da",
+  "tester": "t1",
+  "customerId": "CUS-100",
+  "name": "",
+  "startedAt": "2026-12-21T20:50:04.261Z",
+  "submittedAt": "2026-12-21T20:53:37.575Z",
+  "tasks": [
+    {
+      "task": "track",
+      "scenario": "You ordered wireless headphones (order ORD-1001). Find out where it is and when it will arrive.",
+      "outcome": "done",
+      "seconds": 22,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "policy",
+      "scenario": "You bought something last week and you've changed your mind. Find out whether you can return it, and how long you have.",
+      "outcome": "done",
+      "seconds": 13,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "cancel",
+      "scenario": "You don't need the keyboard and USB-C charger any more (order ORD-1042). Cancel the order.",
+      "outcome": "done",
+      "seconds": 27,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "damaged",
+      "scenario": "Order ORD-1002 arrived, but one of the mugs arrived cracked. Get your money back for it.",
+      "outcome": "done",
+      "seconds": 13,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "missing",
+      "scenario": "You're still waiting for your desk lamp (order ORD-1003). The tracking hasn't moved for days and it still hasn't arrived. Report it and get it passed to a real person.",
+      "outcome": "done",
+      "seconds": 21,
+      "ease": 7,
+      "note": ""
+    }
+  ],
+  "overallEase": 7,
+  "preferOverForm": "Yes",
+  "oneChange": "",
+  "device": "Laptop or desktop"
+}

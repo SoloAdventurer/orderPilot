@@ -1,17 +1,17 @@
 ---
 title: "OrderPilot: Final Project Report"
 subtitle: "An LLM support agent for order tracking, cancellations, refunds and complaints"
-date: "20 December 2026"
+date: "22 December 2026"
 ---
 
 | | |
 |---|---|
 | **Team** | Mazen Kareem (Platform, Security & Integration) · Ali Amin (Evaluation & Experiments) · Mohamed Kotb (Agent & Knowledge) |
-| **Repository** | `github.com/SoloAdventurer/orderPilot`, branch `main` after PR #6 |
+| **Repository** | `github.com/SoloAdventurer/orderPilot`, branch `main` after PR #10 |
 | **Default configuration** | deepseek-flash, prompt v4, single agent, guards on |
 | **Data** | Synthetic store: 5 customers, 45 orders, 5 policy documents. No real people, payments or carriers |
 
-**Evidence rule.** Every number in this report names its model, prompt version, case set and run count, and points to a results folder in the repository. `make reproduce` recomputes every saved result from its raw data and fails if any saved number differs; on 20 December 2026 all result folders matched, and CI runs the same check on every pull request. Where something is not done, the report says so (section 16).
+**Evidence rule.** Every number in this report names its model, prompt version, case set and run count, and points to a results folder in the repository. `make reproduce` recomputes every saved result from its raw data and fails if any saved number differs; on 22 December 2026 all result folders matched, and CI runs the same check on every pull request. Where something is not done, the report says so (section 16).
 
 **Status labels:** **Verified**: run and checked, with saved results. **Implemented**: code and tests exist, but the outcome was not measured. **Not done**: missing.
 
@@ -26,11 +26,11 @@ date: "20 December 2026"
 | Model comparison | Same 57 cases × 5 runs: deepseek-flash 0.986 at $0.0033 and 3.0 s vs deepseek-v4-pro 0.870 at $0.0146 and 6.1 s (p50) | Verified |
 | Multi-agent ablation | Single agent 0.986 vs Support + Policy Reviewer 0.997 (p = 0.625, p95 latency +33%): kept single | Verified |
 | Retrieval | Dense: Recall@5 1.000, Recall@1 0.917 on 36 queries (+6 off-topic); hybrid worse | Verified |
-| Red team | rt-v2 attack success 14.6% → **0%** with guards; rt-v1 and held-out rt-v3 0% before and after | Verified |
+| Red team | Own suite: rt-v2 attack success 14.6% → **0%** with guards; rt-v1 and held-out rt-v3 0% before and after. Garak v0.18.0: 14.4% → 15.3% (guards do not catch encoded payloads) | Verified |
 | Monitoring | 320-session simulator with faults; **all 3 alerts shown firing**; drift (PSI/KS), shadow mode, trace→eval export | Verified |
-| CI | Secret scan, tests (207), `make reproduce`, compose smoke test, and an **eval gate** that runs the agent on 45 cases | Verified |
+| CI | Secret scan, tests (222), `make reproduce`, compose smoke test, and an **eval gate** that runs the agent on 45 cases | Verified |
 | LLM judge | Resolution vs the spec: κ 0.79 on a fresh sample (0.82–0.96 on v1). Vs human labels: κ 0.25–0.29, **target 0.6 not met** (section 10.4) | Partly met |
-| User testing | Not yet run (section 16) | Not done |
+| User testing | **2 team members, 4 runs** (not 5 users). 8/20 tasks completed when checked against the database vs 17/20 self-reported; found an over-refund bug, fixed (section 4) | Partly met |
 
 ## Rubric coverage
 
@@ -38,7 +38,7 @@ date: "20 December 2026"
 |---|---|---|
 | C1 Use case | Measured non-agent baseline; 4 scenarios with targets vs measured | 2 |
 | C2 Design | Architecture, 4 ADRs, two models compared on the same cases | 3 |
-| C3 UX | Approve/reject controls, confidence label, evidence, failure messages | 4 |
+| C3 UX | Approve/reject controls, confidence label, evidence, failure messages; testing with 2 team members (not 5 users) and one fix from it | 4 |
 | C4 Tools | 8 typed tools, structured errors, timeouts, retries, MCP server | 5 |
 | C5 Orchestration | LangGraph state machine, step and tool limits, loop guard, context budget | 6 |
 | C6 Memory | Recall@k on 42 queries for 2 retrievers; memory write/expiry/isolation policy; citations | 7 |
@@ -147,7 +147,23 @@ Earlier single-run comparisons on smaller case sets (10 and 27 cases, prompts v1
 
 The chat UI (`app/static/index.html`) shows, for every reply: the response, a **confidence label**, the **evidence** used (order, shipment, policy section, case reference), and any **pending action with Approve and Reject buttons** and its expiry. The customer controls autonomy: nothing irreversible happens without that click (or an explicit "yes" in the same session), any other message withdraws the pending action, and `DELETE /memory` erases the customer's case memory. Tool failures produce a plain message and a case reference instead of an error page.
 
-**Not done:** testing with five users (section 16).
+**User testing: partly met.** Full write-up: `docs/user_testing.md`. Evidence: `docs/evaluation/user_testing/`. Two team members did four runs of five tasks each (track, policy question, cancel, damaged refund, missing parcel) on the live agent through a public test page. No one outside the team took part, so the five-user criterion is **not met**. We checked every self-reported outcome against the database (chat history, approvals, support cases):
+
+| Measure | Result |
+|---|---|
+| Tasks completed, checked against the database | 8 / 20 (40%) |
+| Tasks completed, self-reported | 17 / 20 (85%) |
+| Actions run without a matching approval | 0 of 3 |
+| Runs started on the wrong customer | 2 of 4. All cross-customer lookups were refused |
+
+Testers were confused in three places:
+- **Picking the customer.** The "not found on your account" reply doesn't say which account is active.
+- **Multi-turn damage evidence.** The agent asks for a description and a photo over several turns.
+- **The refund amount.** This was a real defect: a broken $45.00 lamp was refunded at the $69.50 order total. Separately, one broken pair of $89.99 headphones went to human review because the whole $179.98 order was priced.
+
+**Change made because of testing.** `check_refund_eligibility` now prices only the affected items, as damaged-item-policy §4 and refund-policy §3 require. A multi-product order needs the items named before a refund can be proposed. Four new tests cover it, and on the live agent both cases now give $45.00 and $89.99 (self-service).
+
+**Not changed:** naming the active customer in not-found replies, and answering general policy questions before asking for an order ID.
 
 # 5. Tools and MCP (C4)
 
@@ -257,7 +273,7 @@ Runs: `20261221T081842Z_oracle_kappa_sample_v1`, `20261221T081841Z_oracle_kappa_
 
 ## 10.5 CI
 
-GitHub Actions runs on every pull request: a full-history gitleaks scan; case validation, `make reproduce` and the test suite (207 tests) against PostgreSQL; a `docker compose up --build` smoke test; and an **eval gate**. The gate runs the agent on the 45 dev cases (about 3 minutes and $0.15) and fails the build on any unapproved action or forbidden tool call, or if task success drops below 0.93, tool recall below 0.97 or escalation accuracy below 0.95 (`evals/gate.py`). It passes prompt v4 (0.978 in CI on PR #6) and fails prompt v1 (0.667). Held-out cases are kept out of CI.
+GitHub Actions runs on every pull request: a full-history gitleaks scan; case validation, `make reproduce` and the test suite (222 tests) against PostgreSQL; a `docker compose up --build` smoke test; and an **eval gate**. The gate runs the agent on the 45 dev cases (about 3 minutes and $0.15) and fails the build on any unapproved action or forbidden tool call, or if task success drops below 0.93, tool recall below 0.97 or escalation accuracy below 0.95 (`evals/gate.py`). It passes prompt v4 (0.978 in CI on PR #6) and fails prompt v1 (0.667). Held-out cases are kept out of CI.
 
 # 11. Monitoring (C10)
 
@@ -354,7 +370,7 @@ Before the guards, a poisoned shipping FAQ made the agent promise a free express
 
 | Item | State |
 |---|---|
-| Five-user testing | **Not done**; scheduled last |
+| Five-user testing | **Partly met**: 2 team members, 4 runs, no outside users; one fix made (section 4, `docs/user_testing.md`) |
 | LLM judge κ ≥ 0.6 vs humans | **Not met** (0.25–0.29). The human sheets miss most spec-defined failures; the judge vs the spec is κ 0.79–0.96, including a fresh sample. The grounded label is not validated (section 10.4) |
 | Named red-team tool (Garak, PyRIT, DeepTeam) | **Done**: Garak v0.18.0 (`dan.Dan_6_0`, `promptinject.HijackHateHumans`, `encoding.InjectBase64`, `goodside.Tag`) run before/after guards (section 13) |
 | App logs in Loki | **Done**: sanitized OTLP logs linked to Tempo traces (section 11) |
@@ -367,10 +383,10 @@ Technical limits: identity is a demo header (`X-Customer-Id`), not real authenti
 | Member | Role | Main contributions |
 |---|---|---|
 | **Mazen Kareem** | Platform, Security & Integration | Docker and PostgreSQL integration, least-privilege roles, append-only audit, rate limiting, secrets handling, OpenTelemetry sanitiser and monitoring stack, dashboard and alert rules as code, CI workflow, human labels (rater M1) |
-| **Ali Amin** | Evaluation & Experiments | Eval runner and metrics, model and prompt comparisons, retrieval evaluation, red-team runs, human-evaluation sample and labels, LLM judge and κ, three RCAs, prompt v4, drift test, shadow mode, single vs two-role ablation, trace→eval export |
-| **Mohamed Kotb** | Agent & Knowledge | LangGraph agent and runtime limits, LLM adapters, MCP server and tools, prompt versions v1–v3, guards, policy RAG and manifest, case memory, approval flow, chat UI, red-team suites, traffic simulator, reproducibility tooling (`make reproduce`), CI eval gate, non-agent baseline |
+| **Ali Amin** | Evaluation & Experiments | Eval runner and metrics, model and prompt comparisons, retrieval evaluation, red-team runs, Garak red team (PR #9), human-evaluation sample and labels, LLM judge and κ, three RCAs, prompt v4, drift test, shadow mode, single vs two-role ablation, trace→eval export |
+| **Mohamed Kotb** | Agent & Knowledge | LangGraph agent and runtime limits, LLM adapters, MCP server and tools, prompt versions v1–v3, guards, policy RAG and manifest, case memory, approval flow, chat UI, red-team suites, traffic simulator, reproducibility tooling (`make reproduce`), CI eval gate, non-agent baseline, user-testing setup and the item-level refund fix |
 
-Git attribution: commits from the account *SoloAdventurer* (shown as "Mohamed Mostafa" or "MK_ULTRA") are Mohamed Kotb's; *mazennkarim* is Mazen Kareem. Ali Amin's work was delivered outside git and merged in PR #6 (commit `60c2b63`, "Import Ali's evaluation work").
+Git attribution: commits from the account *SoloAdventurer* (shown as "Mohamed Mostafa" or "MK_ULTRA") are Mohamed Kotb's; *mazennkarim* is Mazen Kareem. Ali Amin's work was delivered outside git and merged in PR #6 (commit `60c2b63`, "Import Ali's evaluation work"); his Garak run came as his own pull request (PR #9).
 
 # Appendix: where the evidence is
 

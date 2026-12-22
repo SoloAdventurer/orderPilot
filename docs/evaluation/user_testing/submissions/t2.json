@@ -1,0 +1,54 @@
+{
+  "sessionId": "tylerb3g",
+  "tester": "t2",
+  "customerId": "CUS-101",
+  "name": "",
+  "startedAt": "2026-12-21T20:50:54.630Z",
+  "submittedAt": "2026-12-21T20:57:01.867Z",
+  "tasks": [
+    {
+      "task": "track",
+      "scenario": "You ordered mechanical keyboard (order ORD-1004). Find out where it is and when it will arrive.",
+      "outcome": "done",
+      "seconds": 8,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "policy",
+      "scenario": "You bought something last week and you've changed your mind. Find out whether you can return it, and how long you have.",
+      "outcome": "done",
+      "seconds": 4,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "cancel",
+      "scenario": "You don't need the monitor and mug set any more (order ORD-1032). Cancel the order.",
+      "outcome": "done",
+      "seconds": 6,
+      "ease": 7,
+      "note": ""
+    },
+    {
+      "task": "damaged",
+      "scenario": "Order ORD-1005 arrived, but a strap tore off the first time you used it. Get your money back for it.",
+      "outcome": "fail",
+      "seconds": 1,
+      "ease": null,
+      "note": "the agent couldnt find it"
+    },
+    {
+      "task": "missing",
+      "scenario": "You're still waiting for your headphones, charger and monitor (order ORD-1041). Tracking says it was delivered, but nothing came. Report it and get it passed to a real person.",
+      "outcome": "fail",
+      "seconds": 10,
+      "ease": 4,
+      "note": "also the agent couldnt find the order"
+    }
+  ],
+  "overallEase": 5,
+  "preferOverForm": "Yes",
+  "oneChange": "",
+  "device": "Laptop or desktop"
+}

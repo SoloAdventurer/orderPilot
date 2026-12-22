@@ -428,6 +428,9 @@ def build_graph(llm: LLM, system_prompt: str, gateway: McpToolGateway | None = N
                 return None, f"call check_refund_eligibility for {order_id} first."
             if fact["decision"] != "ELIGIBLE":
                 return None, f"refund decision for {order_id} is {fact['decision']}, not ELIGIBLE."
+            if fact.get("max_refund_amount") is None:
+                return None, (f"ask which items in {order_id} are affected, then call check_refund_eligibility "
+                              "again with items.")
             limit = Decimal(str(fact["max_refund_amount"]))
             try:
                 amount = Decimal(str(proposal.amount)) if proposal and proposal.amount else limit
