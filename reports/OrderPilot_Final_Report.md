@@ -7,7 +7,7 @@ date: "22 December 2026"
 | | |
 |---|---|
 | **Team** | Mazen Kareem (Platform, Security & Integration) · Ali Amin (Evaluation & Experiments) · Mohamed Kotb (Agent & Knowledge) |
-| **Repository** | `github.com/SoloAdventurer/orderPilot`, branch `main` after PR #10 |
+| **Repository** | [https://github.com/SoloAdventurer/orderPilot](https://github.com/SoloAdventurer/orderPilot) (branch `main`) |
 | **Default configuration** | deepseek-flash, prompt v4, single agent, guards on |
 | **Data** | Synthetic store: 5 customers, 45 orders, 5 policy documents. No real people, payments or carriers |
 
